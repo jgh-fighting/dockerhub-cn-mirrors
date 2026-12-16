@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-16T08:35:41.315Z",
+  "updatedAt": "2026-12-16T08:39:59.183Z",
   "timezone": "Asia/Shanghai",
   "schedule": "02:00 UTC Mon-Fri (10:00 Asia/Shanghai)",
   "probeImage": "library/alpine:latest",
@@ -92,14 +92,14 @@
       "name": "毫秒镜像",
       "access": "public",
       "status": "available",
-      "verification": "probe",
-      "reason": null,
-      "httpStatus": 200,
+      "verification": "status-page",
+      "reason": "本次自动实测失败（请求超时（15000ms））；国内状态页仍显示在线，暂保留",
+      "httpStatus": null,
       "v2Status": 401,
-      "manifestStatus": 200,
-      "tokenUsed": true,
+      "manifestStatus": null,
+      "tokenUsed": false,
       "attempts": 2,
-      "latencyMs": 1955,
+      "latencyMs": null,
       "sources": [
         "anye-status",
         "dongyubin",
@@ -153,9 +153,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
       "lastAvailable": "2026-12-16T08:35:41.315Z",
-      "consecutiveFailures": 0
+      "consecutiveFailures": 1
     },
     {
       "host": "docker.1panel.dev",
@@ -170,7 +170,7 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 5462,
+      "latencyMs": 4257,
       "sources": [
         "dongyubin",
         "mirror-lens-seed",
@@ -182,8 +182,8 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:35:41.315Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -236,9 +236,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
       "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 1
+      "consecutiveFailures": 2
     },
     {
       "host": "docker.awsl9527.cn",
@@ -253,7 +253,7 @@
       "manifestStatus": 200,
       "tokenUsed": true,
       "attempts": 1,
-      "latencyMs": 957,
+      "latencyMs": 795,
       "sources": [
         "dongyubin"
       ],
@@ -262,8 +262,8 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:35:41.315Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -279,7 +279,7 @@
       "manifestStatus": 200,
       "tokenUsed": true,
       "attempts": 1,
-      "latencyMs": 1026,
+      "latencyMs": 790,
       "sources": [
         "dongyubin"
       ],
@@ -288,8 +288,8 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -351,9 +351,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
       "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 1
+      "consecutiveFailures": 2
     },
     {
       "host": "docker.mrxn.net",
@@ -368,7 +368,7 @@
       "manifestStatus": 200,
       "tokenUsed": true,
       "attempts": 1,
-      "latencyMs": 1312,
+      "latencyMs": 1804,
       "sources": [
         "dongyubin"
       ],
@@ -377,8 +377,8 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:35:41.315Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -394,7 +394,7 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 2533,
+      "latencyMs": 5199,
       "sources": [
         "dongyubin"
       ],
@@ -403,8 +403,8 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -420,7 +420,7 @@
       "manifestStatus": 200,
       "tokenUsed": true,
       "attempts": 1,
-      "latencyMs": 6780,
+      "latencyMs": 7873,
       "sources": [
         "anye-status"
       ],
@@ -444,8 +444,8 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -454,14 +454,14 @@
       "name": "轩辕镜像",
       "access": "public",
       "status": "available",
-      "verification": "status-page",
-      "reason": "本次自动实测失败（请求超时（15000ms））；国内状态页仍显示在线，暂保留",
-      "httpStatus": null,
+      "verification": "probe",
+      "reason": null,
+      "httpStatus": 200,
       "v2Status": 403,
-      "manifestStatus": null,
+      "manifestStatus": 200,
       "tokenUsed": false,
-      "attempts": 2,
-      "latencyMs": null,
+      "attempts": 1,
+      "latencyMs": 8042,
       "sources": [
         "anye-status",
         "dongyubin",
@@ -499,9 +499,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 1
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
+      "consecutiveFailures": 0
     },
     {
       "host": "dockerproxy.com",
@@ -516,7 +516,7 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 3158,
+      "latencyMs": 1348,
       "sources": [
         "mirror-monitor-candidates",
         "thanks-mirror",
@@ -528,8 +528,8 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:35:41.315Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -545,7 +545,7 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 2493,
+      "latencyMs": 839,
       "sources": [
         "anye-status"
       ],
@@ -567,8 +567,8 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -584,7 +584,7 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 1671,
+      "latencyMs": 972,
       "sources": [
         "anye-status",
         "dongyubin",
@@ -622,8 +622,8 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -661,9 +661,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
       "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 1
+      "consecutiveFailures": 2
     },
     {
       "host": "hub.1panel.dev",
@@ -678,7 +678,7 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 4376,
+      "latencyMs": 4372,
       "sources": [
         "anye-status"
       ],
@@ -700,8 +700,8 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
       "consecutiveFailures": 0
     },
     {
@@ -713,7 +713,7 @@
       "verification": "status-page",
       "reason": "本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留",
       "httpStatus": 403,
-      "v2Status": 200,
+      "v2Status": 403,
       "manifestStatus": 403,
       "tokenUsed": false,
       "attempts": 1,
@@ -739,9 +739,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:39:59.183Z",
       "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 1
+      "consecutiveFailures": 2
     }
   ]
 }
