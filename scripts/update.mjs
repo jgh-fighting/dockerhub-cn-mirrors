@@ -85,15 +85,6 @@ export function classifyTrackedMirror(candidate, probe, wasTracked) {
   if (probe.kind === "available") {
     return { status: "available", verification: "probe", reason: null };
   }
-  if (!wasTracked) {
-    if (!isKnownRestricted(candidate) || !hasOnlineSignal(candidate)) {
-      return {
-        status: "invalid",
-        verification: null,
-        reason: probe.reason || "自动探测失败",
-      };
-    }
-  }
   if (isKnownRestricted(candidate) && hasOnlineSignal(candidate)) {
     const privateNetwork =
       candidate.access === "private" || candidate.host === "mirror.ccs.tencentyun.com";
@@ -109,7 +100,7 @@ export function classifyTrackedMirror(candidate, probe, wasTracked) {
     return {
       status: "available",
       verification: "status-page",
-      reason: `本次自动实测失败（${probe.reason}）；国内状态页仍显示在线，暂保留`,
+      reason: `本次自动实测失败（${probe.reason}）；国内状态页仍显示在线${wasTracked ? "，暂保留" : "，按状态页收录"}`,
     };
   }
   return {

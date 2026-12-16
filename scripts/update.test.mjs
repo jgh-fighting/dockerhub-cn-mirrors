@@ -362,6 +362,10 @@ test("only established mirrors are struck when a later probe fails", () => {
   );
   assert.equal(statusPage.status, "available");
   assert.equal(statusPage.verification, "status-page");
+  assert.equal(
+    classifyTrackedMirror({ signals: [{ state: "online" }] }, failedProbe, false).status,
+    "available",
+  );
   assert.equal(classifyTrackedMirror({ signals: [] }, failedProbe, true).status, "invalid");
   const probesOk = classifyTrackedMirror({ signals: [] }, { kind: "available" }, false);
   assert.equal(probesOk.status, "available");
