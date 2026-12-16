@@ -2,7 +2,7 @@
 
 [![更新工作流](https://github.com/jgh-fighting/dockerhub-cn-mirrors/actions/workflows/update.yml/badge.svg)](https://github.com/jgh-fighting/dockerhub-cn-mirrors/actions/workflows/update.yml)
 
-> 最近更新：**2026-12-16 16:29（Asia/Shanghai）**。当前单表共 **12** 个国内镜像源：**12** 个可用，**0** 个已失效。
+> 最近更新：**2026-12-16 16:35（Asia/Shanghai）**。当前单表共 **16** 个国内镜像源：**16** 个可用，**0** 个已失效。
 
 本项目只维护国内镜像加速源，初始化时只写入匿名真实拉取成功的源。未连通的新候选不会出现在表格中；只有已经进入表格的源，在后续复测失败时才保留并加删除线、写明原因。
 
@@ -14,18 +14,22 @@
 
 | 镜像地址 | 名称 | 状态 | 说明 / 失效原因 | 最近测试 | 收录来源 |
 | --- | --- | --- | --- | --- | --- |
-| [https://docker.1ms.run](https://docker.1ms.run) | 毫秒镜像 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | AnyE 状态页、土薯、Mirror Monitor、Mirror Lens、dongyubin |
-| [https://docker.sparkcr.cn](https://docker.sparkcr.cn) | SparkCR | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | AnyE 状态页 |
-| [https://docker.m.daocloud.io](https://docker.m.daocloud.io) | DaoCloud | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | AnyE 状态页、土薯、Mirror Monitor、Mirror Lens、dongyubin、y0ngb1n Gist、DaoCloud、Thanks-Mirror |
-| [https://dockerproxy.cool](https://dockerproxy.cool) | SUNBALCONY 1 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | AnyE 状态页 |
-| [https://dockerproxy.net](https://dockerproxy.net) | DockerProxy | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | AnyE 状态页、土薯、Mirror Monitor、Mirror Lens、dongyubin |
-| [https://docker.1panel.live](https://docker.1panel.live) | 1Panel | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | AnyE 状态页、土薯、Mirror Monitor、dongyubin |
-| [https://proxy.vvvv.ee](https://proxy.vvvv.ee) | 离线镜像 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | 土薯、Mirror Monitor、dongyubin |
-| [https://docker.lefu.men](https://docker.lefu.men) | docker.lefu.men | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | dongyubin |
-| [https://hub.1panel.dev](https://hub.1panel.dev) | 1Panel 三方镜像源 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | AnyE 状态页 |
-| [https://free.hubfast.cn](https://free.hubfast.cn) | HubFast | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | 土薯、Mirror Monitor、dongyubin |
-| [https://docker.mybacc.com](https://docker.mybacc.com) | docker.mybacc.com | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | dongyubin |
-| [https://docker.xuanyuan.me](https://docker.xuanyuan.me) | 轩辕镜像 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:29 | AnyE 状态页、土薯、Mirror Monitor、Mirror Lens、dongyubin |
+| [https://docker.awsl9527.cn](https://docker.awsl9527.cn) | docker.awsl9527.cn | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | dongyubin |
+| [https://docker.lefu.men](https://docker.lefu.men) | docker.lefu.men | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | dongyubin |
+| [https://docker.mrxn.net](https://docker.mrxn.net) | docker.mrxn.net | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | dongyubin |
+| [https://dockerproxy.net](https://dockerproxy.net) | DockerProxy | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | AnyE 状态页、土薯、Mirror Monitor、Mirror Lens、dongyubin |
+| [https://docker.1ms.run](https://docker.1ms.run) | 毫秒镜像 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | AnyE 状态页、土薯、Mirror Monitor、Mirror Lens、dongyubin |
+| [https://dockerproxy.cool](https://dockerproxy.cool) | SUNBALCONY 1 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | AnyE 状态页 |
+| [https://docker.mybacc.com](https://docker.mybacc.com) | docker.mybacc.com | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | dongyubin |
+| [https://dockerproxy.com](https://dockerproxy.com) | Docker 镜像代理 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | Mirror Monitor、y0ngb1n Gist、Thanks-Mirror |
+| [https://hub.1panel.dev](https://hub.1panel.dev) | 1Panel 三方镜像源 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | AnyE 状态页 |
+| [https://docker.1panel.dev](https://docker.1panel.dev) | docker.1panel.dev | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | Mirror Monitor、Mirror Lens、dongyubin |
+| [https://docker.sparkcr.cn](https://docker.sparkcr.cn) | SparkCR | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:35 | AnyE 状态页 |
+| [https://docker.1panel.live](https://docker.1panel.live) | 1Panel | 可用（状态页） | 本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留 | 2026-12-16 16:35 | AnyE 状态页、土薯、Mirror Monitor、dongyubin |
+| [https://docker.m.daocloud.io](https://docker.m.daocloud.io) | DaoCloud | 可用（状态页） | 本次自动实测失败（请求超时（6000ms））；国内状态页仍显示在线，暂保留 | 2026-12-16 16:35 | AnyE 状态页、土薯、Mirror Monitor、Mirror Lens、dongyubin、y0ngb1n Gist、DaoCloud、Thanks-Mirror |
+| [https://docker.xuanyuan.me](https://docker.xuanyuan.me) | 轩辕镜像 | 可用（状态页） | 本次自动实测失败（请求超时（15000ms））；国内状态页仍显示在线，暂保留 | 2026-12-16 16:35 | AnyE 状态页、土薯、Mirror Monitor、Mirror Lens、dongyubin |
+| [https://free.hubfast.cn](https://free.hubfast.cn) | HubFast | 可用（状态页） | 本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留 | 2026-12-16 16:35 | 土薯、Mirror Monitor、dongyubin |
+| [https://proxy.vvvv.ee](https://proxy.vvvv.ee) | 离线镜像 | 可用（状态页） | 本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留 | 2026-12-16 16:35 | 土薯、Mirror Monitor、dongyubin |
 
 ### 快速配置 `daemon.json`
 
@@ -34,14 +38,14 @@
 ```json
 {
   "registry-mirrors": [
-    "https://docker.1ms.run",
-    "https://docker.sparkcr.cn",
-    "https://docker.m.daocloud.io",
-    "https://dockerproxy.cool",
+    "https://docker.awsl9527.cn",
+    "https://docker.lefu.men",
+    "https://docker.mrxn.net",
     "https://dockerproxy.net",
-    "https://docker.1panel.live",
-    "https://proxy.vvvv.ee",
-    "https://docker.lefu.men"
+    "https://docker.1ms.run",
+    "https://dockerproxy.cool",
+    "https://docker.mybacc.com",
+    "https://dockerproxy.com"
   ]
 }
 ```
