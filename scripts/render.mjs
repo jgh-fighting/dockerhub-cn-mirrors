@@ -1,17 +1,3 @@
-const SOURCE_LABELS = {
-  "anye-status": "AnyE 状态页",
-  toolshu: "土薯",
-  "mirror-monitor-candidates": "Mirror Monitor",
-  "mirror-lens-seed": "Mirror Lens",
-  dongyubin: "dongyubin",
-  "y0ngb1n-gist": "y0ngb1n Gist",
-  "daocloud-readme": "DaoCloud",
-  "kubesre-readme": "kubesre",
-  "thanks-mirror": "Thanks-Mirror",
-};
-
-const SOURCE_ORDER = Object.keys(SOURCE_LABELS);
-
 function escapeCell(value) {
   return String(value ?? "")
     .replace(/\|/g, "\\|")
@@ -40,29 +26,17 @@ export function formatShanghaiTime(value) {
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }
 
-function formatSources(sources) {
-  return (sources ?? [])
-    .slice()
-    .sort((a, b) => {
-      const left = SOURCE_ORDER.indexOf(a);
-      const right = SOURCE_ORDER.indexOf(b);
-      return (left < 0 ? 99 : left) - (right < 0 ? 99 : right) || a.localeCompare(b);
-    })
-    .map((source) => SOURCE_LABELS[source] ?? source)
-    .join("、");
-}
-
 function activeRow(mirror) {
   const viaStatusPage = mirror.verification === "status-page";
   const status = viaStatusPage ? "可用（状态页）" : "可用";
   const note = viaStatusPage
     ? mirror.reason || "本次自动实测未通过，但国内状态页仍显示在线"
     : "匿名 manifest 实测通过";
-  return `| [https://${mirror.host}](https://${mirror.host}) | ${escapeCell(mirror.name)} | ${status} | ${escapeCell(note)} | ${formatShanghaiTime(mirror.lastChecked)} | ${escapeCell(formatSources(mirror.sources))} |`;
+  return `| [https://${mirror.host}](https://${mirror.host}) | ${escapeCell(mirror.name)} | ${status} | ${escapeCell(note)} | ${formatShanghaiTime(mirror.lastChecked)} |`;
 }
 
 function invalidRow(mirror) {
-  return `| ~~https://${mirror.host}~~ | ~~${escapeCell(mirror.name)}~~ | 已失效 | ${escapeCell(mirror.reason || "后续复测失败")} | ${formatShanghaiTime(mirror.lastChecked)} | ${escapeCell(formatSources(mirror.sources))} |`;
+  return `| ~~https://${mirror.host}~~ | ~~${escapeCell(mirror.name)}~~ | 已失效 | ${escapeCell(mirror.reason || "后续复测失败")} | ${formatShanghaiTime(mirror.lastChecked)} |`;
 }
 
 export function renderReadme(data) {
@@ -94,7 +68,6 @@ export function renderReadme(data) {
     available: available.length,
     invalid: invalid.length,
   };
-  const sourceRuns = Array.isArray(data.sourceRuns) ? data.sourceRuns : [];
   const lines = [];
 
   lines.push("# 国内 Docker Hub 镜像加速源");
@@ -124,8 +97,8 @@ export function renderReadme(data) {
   if (mirrors.length === 0) {
     lines.push("当前暂无已入表的国内镜像源。");
   } else {
-    lines.push("| 镜像地址 | 名称 | 状态 | 说明 / 失效原因 | 最近测试 | 收录来源 |");
-    lines.push("| --- | --- | --- | --- | --- | --- |");
+    lines.push("| 镜像地址 | 名称 | 状态 | 说明 / 失效原因 | 最近测试 |");
+    lines.push("| --- | --- | --- | --- | --- |");
     lines.push(...available.map(activeRow));
     lines.push(...invalid.map(invalidRow));
   }
@@ -149,19 +122,7 @@ export function renderReadme(data) {
   lines.push("3. 每个已入表源都会继续复测。后续某次测试失败，且 AnyE、土薯也没有显示在线时，才把它标记为已失效，并加上删除线和具体原因。");
   lines.push("4. 已加删除线的源如果在后续测试中恢复，会自动取消删除线并回到可用状态。");
   lines.push("5. 定时任务配置为 `02:00 UTC` 的周一至周五，即北京时间工作日 10:00；GitHub Actions 的定时触发可能有少量排队延迟。");
-  lines.push("");
-  lines.push("## 数据来源");
-  lines.push("");
-  if (sourceRuns.length === 0) {
-    lines.push("- 暂无本次抓取记录。");
-  } else {
-    for (const run of sourceRuns) {
-      const status = run.ok
-        ? `抓取成功，解析 ${run.count} 个唯一候选`
-        : `本次抓取失败${run.error ? `：${escapeCell(run.error).slice(0, 180)}` : ""}`;
-      lines.push(`- [${run.name}](${run.url})：${status}`);
-    }
-  }
+  lines.push("6. 清华大学 TUNA 的 `docker-ce` 是 Docker 软件包源，官方帮助页明确写明不是 Docker Hub；中科大原 Docker Hub 缓存已关闭，上交大旧加速地址当前不可达。这类软件源或已停服地址不会为凑数写入表格。");
   lines.push("");
   lines.push("## 本地运行");
   lines.push("");

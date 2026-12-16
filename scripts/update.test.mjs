@@ -408,6 +408,8 @@ test("README contains only one table, with struck-through rows only for later fa
   assert.match(markdown, /域名无法解析（ENOTFOUND）/);
   assert.doesNotMatch(markdown, /## 受限源/);
   assert.doesNotMatch(markdown, /## 已失效镜像源/);
+  assert.doesNotMatch(markdown, /## 数据来源/);
+  assert.doesNotMatch(markdown, /收录来源/);
 });
 
 test("mapLimit preserves result order while limiting concurrency", async () => {
