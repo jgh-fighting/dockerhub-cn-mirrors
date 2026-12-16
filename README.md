@@ -2,7 +2,7 @@
 
 [![更新工作流](https://github.com/jgh-fighting/dockerhub-cn-mirrors/actions/workflows/update.yml/badge.svg)](https://github.com/jgh-fighting/dockerhub-cn-mirrors/actions/workflows/update.yml)
 
-> 最近更新：**2026-12-16 16:39（Asia/Shanghai）**。当前单表共 **16** 个国内镜像源：**16** 个可用，**0** 个已失效。
+> 最近更新：**2026-12-16 16:56（Asia/Shanghai）**。当前单表共 **21** 个国内镜像源：**17** 个可用，**4** 个已失效。
 
 本项目只维护国内镜像加速源，初始化时只写入匿名真实拉取成功的源。未连通的新候选不会出现在表格中；只有已经进入表格的源，在后续复测失败时才保留并加删除线、写明原因。
 
@@ -14,22 +14,27 @@
 
 | 镜像地址 | 名称 | 状态 | 说明 / 失效原因 | 最近测试 |
 | --- | --- | --- | --- | --- |
-| [https://docker.lefu.men](https://docker.lefu.men) | docker.lefu.men | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://docker.awsl9527.cn](https://docker.awsl9527.cn) | docker.awsl9527.cn | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://dockerproxy.cool](https://dockerproxy.cool) | SUNBALCONY 1 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://dockerproxy.net](https://dockerproxy.net) | DockerProxy | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://dockerproxy.com](https://dockerproxy.com) | Docker 镜像代理 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://docker.mrxn.net](https://docker.mrxn.net) | docker.mrxn.net | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://docker.1panel.dev](https://docker.1panel.dev) | docker.1panel.dev | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://hub.1panel.dev](https://hub.1panel.dev) | 1Panel 三方镜像源 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://docker.mybacc.com](https://docker.mybacc.com) | docker.mybacc.com | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://docker.sparkcr.cn](https://docker.sparkcr.cn) | SparkCR | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://docker.xuanyuan.me](https://docker.xuanyuan.me) | 轩辕镜像 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:39 |
-| [https://docker.1ms.run](https://docker.1ms.run) | 毫秒镜像 | 可用（状态页） | 本次自动实测失败（请求超时（15000ms））；国内状态页仍显示在线，暂保留 | 2026-12-16 16:39 |
-| [https://docker.1panel.live](https://docker.1panel.live) | 1Panel | 可用（状态页） | 本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留 | 2026-12-16 16:39 |
-| [https://docker.m.daocloud.io](https://docker.m.daocloud.io) | DaoCloud | 可用（状态页） | 本次自动实测失败（请求超时（6000ms））；国内状态页仍显示在线，暂保留 | 2026-12-16 16:39 |
-| [https://free.hubfast.cn](https://free.hubfast.cn) | HubFast | 可用（状态页） | 本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留 | 2026-12-16 16:39 |
-| [https://proxy.vvvv.ee](https://proxy.vvvv.ee) | 离线镜像 | 可用（状态页） | 本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留 | 2026-12-16 16:39 |
+| [https://docker.sparkcr.cn](https://docker.sparkcr.cn) | SparkCR | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://docker.1ms.run](https://docker.1ms.run) | 毫秒镜像 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://docker.m.daocloud.io](https://docker.m.daocloud.io) | DaoCloud | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://dockerproxy.net](https://dockerproxy.net) | DockerProxy | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://docker.mybacc.com](https://docker.mybacc.com) | docker.mybacc.com | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://hub.1panel.dev](https://hub.1panel.dev) | 1Panel 三方镜像源 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://docker.1panel.live](https://docker.1panel.live) | 1Panel | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://proxy.vvvv.ee](https://proxy.vvvv.ee) | 离线镜像 | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://docker.lefu.men](https://docker.lefu.men) | docker.lefu.men | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://free.hubfast.cn](https://free.hubfast.cn) | HubFast | 可用 | 匿名 manifest 实测通过 | 2026-12-16 16:56 |
+| [https://docker.xuanyuan.me](https://docker.xuanyuan.me) | 轩辕镜像 | 可用（状态页） | 本次自动实测失败（请求超时（15000ms））；国内状态页仍显示在线，暂保留 | 2026-12-16 16:56 |
+| [https://dockerproxy.cool](https://dockerproxy.cool) | SUNBALCONY 1 | 可用（状态页） | 本次自动实测失败（不代理 Docker Hub（library/alpine:latest 返回 404））；国内状态页仍显示在线，暂保留 | 2026-12-16 16:56 |
+| [https://docker.fnnas.com](https://docker.fnnas.com) | 飞牛 NAS | 可用（需登录） | 来源标注需登录后使用；当前探测点：镜像清单返回 401，但未提供可解析的 Bearer 鉴权信息 | 2026-12-16 16:56 |
+| [https://docker.hlmirror.com](https://docker.hlmirror.com) | 厚浪云 | 可用（需登录） | 来源标注需登录后使用；当前探测点：获取拉取令牌失败（令牌接口返回 HTTP 401 或非 JSON） | 2026-12-16 16:56 |
+| [https://docker.xuanyuan.dev](https://docker.xuanyuan.dev) | 轩辕镜像 | 可用（需登录） | 来源标注需登录后使用；当前探测点：获取拉取令牌失败（令牌接口返回 HTTP 401 或非 JSON） | 2026-12-16 16:56 |
+| [https://docker.xuanyuan.run](https://docker.xuanyuan.run) | 轩辕镜像 | 可用（需登录） | 来源标注需登录后使用；当前探测点：获取拉取令牌失败（令牌接口返回 HTTP 401 或非 JSON） | 2026-12-16 16:56 |
+| [https://mirror.ccs.tencentyun.com](https://mirror.ccs.tencentyun.com) | 腾讯云镜像仓库 | 可用（仅特定网络） | 来源标注仅特定网络或云内网可用；当前探测点：域名无法解析（ENOTFOUND） | 2026-12-16 16:56 |
+| ~~https://docker.1panel.dev~~ | ~~docker.1panel.dev~~ | 已失效 | 请求超时（6000ms） | 2026-12-16 16:56 |
+| ~~https://docker.awsl9527.cn~~ | ~~docker.awsl9527.cn~~ | 已失效 | 请求超时（6000ms） | 2026-12-16 16:56 |
+| ~~https://docker.mrxn.net~~ | ~~docker.mrxn.net~~ | 已失效 | 请求超时（6000ms） | 2026-12-16 16:56 |
+| ~~https://dockerproxy.com~~ | ~~Docker 镜像代理~~ | 已失效 | 请求超时（6000ms） | 2026-12-16 16:56 |
 
 ### 快速配置 `daemon.json`
 
@@ -38,28 +43,19 @@
 ```json
 {
   "registry-mirrors": [
-    "https://docker.lefu.men",
-    "https://docker.awsl9527.cn",
-    "https://dockerproxy.cool",
+    "https://docker.sparkcr.cn",
+    "https://docker.1ms.run",
+    "https://docker.m.daocloud.io",
     "https://dockerproxy.net",
-    "https://dockerproxy.com",
-    "https://docker.mrxn.net",
-    "https://docker.1panel.dev",
-    "https://hub.1panel.dev"
+    "https://docker.mybacc.com",
+    "https://hub.1panel.dev",
+    "https://docker.1panel.live",
+    "https://proxy.vvvv.ee"
   ]
 }
 ```
 
 修改 `/etc/docker/daemon.json` 后执行 `sudo systemctl daemon-reload && sudo systemctl restart docker`；Docker Desktop 用户可在 **Settings > Docker Engine** 中合并该字段。
-
-## 收录与更新规则
-
-1. 只保留来自国内镜像清单、面向中国大陆网络使用的加速源；AnyE 明确标注位于美国、香港、日本等境外地区的节点不纳入。
-2. 初始化时只收录本次匿名真实拉取成功的国内源；没有连通的新候选只参与后续探测，不会写进表格。
-3. 每个已入表源都会继续复测。后续某次测试失败，且 AnyE、土薯也没有显示在线时，才把它标记为已失效，并加上删除线和具体原因。
-4. 已加删除线的源如果在后续测试中恢复，会自动取消删除线并回到可用状态。
-5. 定时任务配置为 `02:00 UTC` 的周一至周五，即北京时间工作日 10:00；GitHub Actions 的定时触发可能有少量排队延迟。
-6. 清华大学 TUNA 的 `docker-ce` 是 Docker 软件包源，官方帮助页明确写明不是 Docker Hub；中科大原 Docker Hub 缓存已关闭，上交大旧加速地址当前不可达。这类软件源或已停服地址不会为凑数写入表格。
 
 ## 本地运行
 

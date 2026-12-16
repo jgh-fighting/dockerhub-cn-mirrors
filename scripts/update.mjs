@@ -17,6 +17,13 @@ const MAX_MIRRORS = Math.max(20, Number(process.env.MAX_MIRRORS || 250));
 const STATUS_ORDER = { available: 0, invalid: 1 };
 const OVERSEAS_REGION_HINT = /美国|香港|日本|东京|新加坡|韩国|欧洲|英国|德国|法国|加拿大|澳大利亚|海外|境外/;
 const FOREIGN_HOST_PATTERN = /(^|\.)nat\.tf$|\.pl$/i;
+const KNOWN_RESTRICTED_HOSTS = new Set([
+  "docker.fnnas.com",
+  "docker.hlmirror.com",
+  "docker.xuanyuan.run",
+  "docker.xuanyuan.dev",
+  "mirror.ccs.tencentyun.com",
+]);
 
 function mergeAccess(current, incoming) {
   if (!incoming) return current || "public";
@@ -29,6 +36,14 @@ function mergeAccess(current, incoming) {
 
 function hasOnlineSignal(candidate) {
   return (candidate.signals ?? []).some((signal) => signal.state === "online");
+}
+
+function isKnownRestricted(candidate) {
+  return (
+    candidate.access === "login" ||
+    candidate.access === "private" ||
+    KNOWN_RESTRICTED_HOSTS.has(candidate.host)
+  );
 }
 
 export function isDomesticCandidate(candidate) {
@@ -71,10 +86,23 @@ export function classifyTrackedMirror(candidate, probe, wasTracked) {
     return { status: "available", verification: "probe", reason: null };
   }
   if (!wasTracked) {
+    if (!isKnownRestricted(candidate) || !hasOnlineSignal(candidate)) {
+      return {
+        status: "invalid",
+        verification: null,
+        reason: probe.reason || "自动探测失败",
+      };
+    }
+  }
+  if (isKnownRestricted(candidate) && hasOnlineSignal(candidate)) {
+    const privateNetwork =
+      candidate.access === "private" || candidate.host === "mirror.ccs.tencentyun.com";
     return {
-      status: "invalid",
-      verification: null,
-      reason: probe.reason || "自动探测失败",
+      status: "available",
+      verification: "restricted",
+      reason: privateNetwork
+        ? `来源标注仅特定网络或云内网可用；当前探测点：${probe.reason}`
+        : `来源标注需登录后使用；当前探测点：${probe.reason}`,
     };
   }
   if (hasOnlineSignal(candidate)) {
@@ -198,12 +226,11 @@ export async function runUpdate({
   for (const { candidate, probe } of probed) {
     const previous = previousByHost.get(candidate.host);
     const wasTracked = Boolean(previous);
-    if (!wasTracked && probe.kind !== "available") {
+    const classification = classifyTrackedMirror(candidate, probe, wasTracked);
+    if (!wasTracked && classification.status !== "available") {
       logger.log(`[skip] ${candidate.host} 尚未连通，按初始化规则不写入表格`);
       continue;
     }
-    const classification = classifyTrackedMirror(candidate, probe, wasTracked);
-    if (!wasTracked && classification.status !== "available") continue;
     mirrors.push({
       host: candidate.host,
       url: candidate.url,

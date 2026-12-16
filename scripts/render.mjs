@@ -28,10 +28,20 @@ export function formatShanghaiTime(value) {
 
 function activeRow(mirror) {
   const viaStatusPage = mirror.verification === "status-page";
-  const status = viaStatusPage ? "可用（状态页）" : "可用";
-  const note = viaStatusPage
-    ? mirror.reason || "本次自动实测未通过，但国内状态页仍显示在线"
-    : "匿名 manifest 实测通过";
+  const restricted = mirror.verification === "restricted";
+  const privateNetwork = mirror.access === "private" || mirror.host === "mirror.ccs.tencentyun.com";
+  const status = restricted
+    ? privateNetwork
+      ? "可用（仅特定网络）"
+      : "可用（需登录）"
+    : viaStatusPage
+      ? "可用（状态页）"
+      : "可用";
+  const note = restricted
+    ? mirror.reason || "来源标注需要登录或仅特定网络可用"
+    : viaStatusPage
+      ? mirror.reason || "本次自动实测未通过，但国内状态页仍显示在线"
+      : "匿名 manifest 实测通过";
   return `| [https://${mirror.host}](https://${mirror.host}) | ${escapeCell(mirror.name)} | ${status} | ${escapeCell(note)} | ${formatShanghaiTime(mirror.lastChecked)} |`;
 }
 
@@ -45,7 +55,8 @@ export function renderReadme(data) {
     .filter((mirror) => mirror.status === "available")
     .sort((a, b) => {
       const verificationOrder =
-        Number(a.verification === "status-page") - Number(b.verification === "status-page");
+        (a.verification === "probe" ? 0 : a.verification === "status-page" ? 1 : 2) -
+        (b.verification === "probe" ? 0 : b.verification === "status-page" ? 1 : 2);
       return (
         verificationOrder ||
         (a.latencyMs ?? Number.MAX_SAFE_INTEGER) - (b.latencyMs ?? Number.MAX_SAFE_INTEGER) ||
@@ -59,7 +70,7 @@ export function renderReadme(data) {
         String(b.lastAvailable ?? "").localeCompare(String(a.lastAvailable ?? "")) ||
         a.host.localeCompare(b.host),
     );
-  const configured = available.filter((mirror) => mirror.verification !== "status-page");
+  const configured = available.filter((mirror) => mirror.verification === "probe");
   const configHosts = (configured.length > 0 ? configured : available)
     .slice(0, 8)
     .map((mirror) => mirror.url);
@@ -114,15 +125,6 @@ export function renderReadme(data) {
   lines.push(
     "修改 `/etc/docker/daemon.json` 后执行 `sudo systemctl daemon-reload && sudo systemctl restart docker`；Docker Desktop 用户可在 **Settings > Docker Engine** 中合并该字段。",
   );
-  lines.push("");
-  lines.push("## 收录与更新规则");
-  lines.push("");
-  lines.push("1. 只保留来自国内镜像清单、面向中国大陆网络使用的加速源；AnyE 明确标注位于美国、香港、日本等境外地区的节点不纳入。");
-  lines.push("2. 初始化时只收录本次匿名真实拉取成功的国内源；没有连通的新候选只参与后续探测，不会写进表格。");
-  lines.push("3. 每个已入表源都会继续复测。后续某次测试失败，且 AnyE、土薯也没有显示在线时，才把它标记为已失效，并加上删除线和具体原因。");
-  lines.push("4. 已加删除线的源如果在后续测试中恢复，会自动取消删除线并回到可用状态。");
-  lines.push("5. 定时任务配置为 `02:00 UTC` 的周一至周五，即北京时间工作日 10:00；GitHub Actions 的定时触发可能有少量排队延迟。");
-  lines.push("6. 清华大学 TUNA 的 `docker-ce` 是 Docker 软件包源，官方帮助页明确写明不是 Docker Hub；中科大原 Docker Hub 缓存已关闭，上交大旧加速地址当前不可达。这类软件源或已停服地址不会为凑数写入表格。");
   lines.push("");
   lines.push("## 本地运行");
   lines.push("");

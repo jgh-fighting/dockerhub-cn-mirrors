@@ -444,6 +444,68 @@ export function parseThanksMirrorReadme(markdown) {
   return drafts;
 }
 
+function draftsFromUrls(values, { source, note = "" }) {
+  const drafts = [];
+  for (const value of values) {
+    const url = normalizeMirrorUrl(value);
+    if (!url) continue;
+    drafts.push({
+      url,
+      name: "",
+      namePriority: 0,
+      access: "public",
+      sources: [source],
+      notes: note ? [note] : [],
+      signals: [],
+    });
+  }
+  return drafts;
+}
+
+export function parseCopilotAccelGo(sourceText) {
+  const text = String(sourceText);
+  const start = text.indexOf("DefaultAcceleratorHostList");
+  const end = start >= 0 ? text.indexOf("}", start) : -1;
+  if (start < 0 || end < 0) return [];
+  const values = [...text.slice(start, end).matchAll(/"([a-z0-9.-]+\.[a-z]{2,})"/gi)].map(
+    (match) => match[1],
+  );
+  return draftsFromUrls(values, { source: "dockercopilot-accel", note: "DockerCopilot 内置加速站" });
+}
+
+export function parseTrailSnapScript(sourceText) {
+  const text = String(sourceText);
+  const start = text.indexOf("$ChinaMirrorList");
+  const end = start >= 0 ? text.indexOf(")", start) : -1;
+  if (start < 0 || end < 0) return [];
+  const values = [...text.slice(start, end).matchAll(/https?:\/\/[^\s"']+/gi)].map((match) => match[0]);
+  return draftsFromUrls(values, { source: "trailsnap-list", note: "TrailSnap 中国镜像列表" });
+}
+
+export function parseDogoConfig(sourceText) {
+  const text = String(sourceText);
+  const start = text.indexOf("Mirrors: []string{");
+  const end = start >= 0 ? text.indexOf("}", start) : -1;
+  if (start < 0 || end < 0) return [];
+  const values = [...text.slice(start, end).matchAll(/https?:\/\/[^\s"']+/gi)].map((match) => match[0]);
+  return draftsFromUrls(values, { source: "dogo-default-list", note: "dogo 默认测速列表" });
+}
+
+export const COMMUNITY_SEED_HOSTS = [
+  "docker.ketches.cn",
+  "docker.rainbond.com",
+  "hub.fast360.xyz",
+  "docker.13140521.xyz",
+  "docker.actima.top",
+  "dockerpull.pw",
+  "hub.nastool.de",
+  "dockercf.jsdelivr.fyi",
+  "dockertest.jsdelivr.fyi",
+  "docker.melikeme.cn",
+  "docker.catiz.eu.org",
+  "docker.3ms.ru",
+];
+
 export const SOURCE_DEFINITIONS = [
   {
     id: "anye-status",
@@ -506,6 +568,26 @@ export const SOURCE_DEFINITIONS = [
     name: "eryajf/Thanks-Mirror",
     urls: ["https://raw.githubusercontent.com/eryajf/Thanks-Mirror/main/README.md"],
     parser: parseThanksMirrorReadme,
+  },
+  {
+    id: "dockercopilot-accel",
+    name: "po9873/dockercopilot-accel 内置站",
+    urls: ["https://raw.githubusercontent.com/po9873/dockercopilot-accel/main/auth.go"],
+    parser: parseCopilotAccelGo,
+  },
+  {
+    id: "trailsnap-list",
+    name: "LC044/TrailSnap 中国镜像列表",
+    urls: [
+      "https://raw.githubusercontent.com/LC044/TrailSnap/master/package/official-site/public/install.ps1",
+    ],
+    parser: parseTrailSnapScript,
+  },
+  {
+    id: "dogo-default-list",
+    name: "YMC-GitHub/dogo 默认测速列表",
+    urls: ["https://raw.githubusercontent.com/YMC-GitHub/dogo/main/ipkg/dogo/config.go"],
+    parser: parseDogoConfig,
   },
 ];
 
@@ -584,7 +666,7 @@ export function mergeDraftCandidates(drafts) {
 }
 
 export async function collectCandidates({ fetchImpl = fetch, logger = console } = {}) {
-  const runs = await Promise.all(
+  const fetchedRuns = await Promise.all(
     SOURCE_DEFINITIONS.map(async (source) => {
       const errors = [];
       for (let index = 0; index < source.urls.length; index += 1) {
@@ -621,6 +703,22 @@ export async function collectCandidates({ fetchImpl = fetch, logger = console } 
       };
     }),
   );
+  const seedDrafts = draftsFromUrls(COMMUNITY_SEED_HOSTS, {
+    source: "community-seeds",
+    note: "社区公开候选补充",
+  });
+  const runs = [
+    ...fetchedRuns,
+    {
+      id: "community-seeds",
+      name: "社区公开候选补充",
+      url: "https://github.com/search?q=docker+mirror",
+      ok: true,
+      count: new Set(seedDrafts.map((draft) => normalizeMirrorUrl(draft.url)).filter(Boolean)).size,
+      drafts: seedDrafts,
+      error: null,
+    },
+  ];
 
   const drafts = runs.flatMap((run) => run.drafts);
   return {

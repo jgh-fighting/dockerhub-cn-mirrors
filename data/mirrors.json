@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-16T08:39:59.183Z",
+  "updatedAt": "2026-12-16T08:56:03.594Z",
   "timezone": "Asia/Shanghai",
   "schedule": "02:00 UTC Mon-Fri (10:00 Asia/Shanghai)",
   "probeImage": "library/alpine:latest",
   "domesticOnly": true,
   "trackingPolicy": "initial-available-only; strike-after-listing",
   "summary": {
-    "total": 16,
-    "available": 16,
-    "invalid": 0
+    "total": 21,
+    "available": 17,
+    "invalid": 4
   },
   "sourceRuns": [
     {
@@ -17,7 +17,7 @@
       "name": "AnyE Docker Hub 状态页",
       "url": "https://status.anye.xyz/status/hub",
       "ok": true,
-      "count": 22,
+      "count": 18,
       "error": null
     },
     {
@@ -83,6 +83,38 @@
       "ok": true,
       "count": 4,
       "error": null
+    },
+    {
+      "id": "dockercopilot-accel",
+      "name": "po9873/dockercopilot-accel 内置站",
+      "url": "https://raw.githubusercontent.com/po9873/dockercopilot-accel/main/auth.go",
+      "ok": true,
+      "count": 10,
+      "error": null
+    },
+    {
+      "id": "trailsnap-list",
+      "name": "LC044/TrailSnap 中国镜像列表",
+      "url": "https://raw.githubusercontent.com/LC044/TrailSnap/master/package/official-site/public/install.ps1",
+      "ok": true,
+      "count": 12,
+      "error": null
+    },
+    {
+      "id": "dogo-default-list",
+      "name": "YMC-GitHub/dogo 默认测速列表",
+      "url": "https://raw.githubusercontent.com/YMC-GitHub/dogo/main/ipkg/dogo/config.go",
+      "ok": true,
+      "count": 22,
+      "error": null
+    },
+    {
+      "id": "community-seeds",
+      "name": "社区公开候选补充",
+      "url": "https://github.com/search?q=docker+mirror",
+      "ok": true,
+      "count": 12,
+      "error": null
     }
   ],
   "mirrors": [
@@ -92,24 +124,28 @@
       "name": "毫秒镜像",
       "access": "public",
       "status": "available",
-      "verification": "status-page",
-      "reason": "本次自动实测失败（请求超时（15000ms））；国内状态页仍显示在线，暂保留",
-      "httpStatus": null,
+      "verification": "probe",
+      "reason": null,
+      "httpStatus": 200,
       "v2Status": 401,
-      "manifestStatus": null,
-      "tokenUsed": false,
-      "attempts": 2,
-      "latencyMs": null,
+      "manifestStatus": 200,
+      "tokenUsed": true,
+      "attempts": 1,
+      "latencyMs": 375,
       "sources": [
         "anye-status",
+        "dockercopilot-accel",
         "dongyubin",
         "mirror-lens-seed",
         "mirror-monitor-candidates",
-        "toolshu"
+        "toolshu",
+        "trailsnap-list"
       ],
       "notes": [
         "CDN",
         "CloudFlare",
+        "DockerCopilot 内置加速站",
+        "TrailSnap 中国镜像列表",
         "dongyubin 近期可用列表",
         "实测可用，token 在 /openapi/v1/auth/token",
         "木雷坞",
@@ -121,7 +157,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "login",
-          "checkedAt": "2026-12-16 16:24:08",
+          "checkedAt": "2026-12-16 16:45:59",
           "name": "毫秒镜像",
           "tags": [
             "木雷坞",
@@ -134,7 +170,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "public",
-          "checkedAt": "2026-12-16 16:24:08",
+          "checkedAt": "2026-12-16 16:45:59",
           "name": "毫秒镜像",
           "tags": [
             "木雷坞",
@@ -153,14 +189,45 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:35:41.315Z",
-      "consecutiveFailures": 1
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
+      "consecutiveFailures": 0
     },
     {
       "host": "docker.1panel.dev",
       "url": "https://docker.1panel.dev",
       "name": "docker.1panel.dev",
+      "access": "public",
+      "status": "invalid",
+      "verification": null,
+      "reason": "请求超时（6000ms）",
+      "httpStatus": null,
+      "v2Status": null,
+      "manifestStatus": null,
+      "tokenUsed": false,
+      "attempts": 2,
+      "latencyMs": null,
+      "sources": [
+        "dockercopilot-accel",
+        "dongyubin",
+        "mirror-lens-seed",
+        "mirror-monitor-candidates"
+      ],
+      "notes": [
+        "DockerCopilot 内置加速站",
+        "dongyubin 历史失效列表",
+        "连接被重置，等恢复"
+      ],
+      "directorySignals": [],
+      "firstListed": "2026-12-16T08:35:41.315Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:39:59.183Z",
+      "consecutiveFailures": 1
+    },
+    {
+      "host": "docker.1panel.live",
+      "url": "https://docker.1panel.live",
+      "name": "1Panel",
       "access": "public",
       "status": "available",
       "verification": "probe",
@@ -170,45 +237,20 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 4257,
-      "sources": [
-        "dongyubin",
-        "mirror-lens-seed",
-        "mirror-monitor-candidates"
-      ],
-      "notes": [
-        "dongyubin 历史失效列表",
-        "连接被重置，等恢复"
-      ],
-      "directorySignals": [],
-      "firstListed": "2026-12-16T08:35:41.315Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:39:59.183Z",
-      "consecutiveFailures": 0
-    },
-    {
-      "host": "docker.1panel.live",
-      "url": "https://docker.1panel.live",
-      "name": "1Panel",
-      "access": "public",
-      "status": "available",
-      "verification": "status-page",
-      "reason": "本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留",
-      "httpStatus": 403,
-      "v2Status": 403,
-      "manifestStatus": 403,
-      "tokenUsed": false,
-      "attempts": 1,
-      "latencyMs": null,
+      "latencyMs": 2942,
       "sources": [
         "anye-status",
+        "dockercopilot-accel",
         "dongyubin",
         "mirror-monitor-candidates",
-        "toolshu"
+        "toolshu",
+        "trailsnap-list"
       ],
       "notes": [
         "1Panel",
         "CloudFlare",
+        "DockerCopilot 内置加速站",
+        "TrailSnap 中国镜像列表",
         "dongyubin 历史失效列表",
         "dongyubin 近期可用列表"
       ],
@@ -217,7 +259,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "public",
-          "checkedAt": "2026-12-16 16:24:09",
+          "checkedAt": "2026-12-16 16:46:01",
           "name": "1Panel",
           "tags": [
             "1Panel",
@@ -236,24 +278,24 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 2
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
+      "consecutiveFailures": 0
     },
     {
       "host": "docker.awsl9527.cn",
       "url": "https://docker.awsl9527.cn",
       "name": "docker.awsl9527.cn",
       "access": "public",
-      "status": "available",
-      "verification": "probe",
-      "reason": null,
-      "httpStatus": 200,
-      "v2Status": 401,
-      "manifestStatus": 200,
-      "tokenUsed": true,
-      "attempts": 1,
-      "latencyMs": 795,
+      "status": "invalid",
+      "verification": null,
+      "reason": "请求超时（6000ms）",
+      "httpStatus": null,
+      "v2Status": null,
+      "manifestStatus": null,
+      "tokenUsed": false,
+      "attempts": 2,
+      "latencyMs": null,
       "sources": [
         "dongyubin"
       ],
@@ -262,9 +304,89 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:35:41.315Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
       "lastAvailable": "2026-12-16T08:39:59.183Z",
-      "consecutiveFailures": 0
+      "consecutiveFailures": 1
+    },
+    {
+      "host": "docker.fnnas.com",
+      "url": "https://docker.fnnas.com",
+      "name": "飞牛 NAS",
+      "access": "login",
+      "status": "available",
+      "verification": "restricted",
+      "reason": "来源标注需登录后使用；当前探测点：镜像清单返回 401，但未提供可解析的 Bearer 鉴权信息",
+      "httpStatus": 401,
+      "v2Status": 401,
+      "manifestStatus": 401,
+      "tokenUsed": false,
+      "attempts": 1,
+      "latencyMs": null,
+      "sources": [
+        "anye-status"
+      ],
+      "notes": [
+        "Nginx",
+        "需登陆",
+        "飞牛 NAS"
+      ],
+      "directorySignals": [
+        {
+          "source": "anye-status",
+          "state": "online",
+          "access": "login",
+          "checkedAt": "2026-12-16 16:46:01",
+          "name": "飞牛 NAS",
+          "tags": [
+            "飞牛 NAS",
+            "Nginx",
+            "需登陆"
+          ]
+        }
+      ],
+      "firstListed": "2026-12-16T08:56:03.594Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": null,
+      "consecutiveFailures": 1
+    },
+    {
+      "host": "docker.hlmirror.com",
+      "url": "https://docker.hlmirror.com",
+      "name": "厚浪云",
+      "access": "public",
+      "status": "available",
+      "verification": "restricted",
+      "reason": "来源标注需登录后使用；当前探测点：获取拉取令牌失败（令牌接口返回 HTTP 401 或非 JSON）",
+      "httpStatus": 401,
+      "v2Status": 401,
+      "manifestStatus": 401,
+      "tokenUsed": false,
+      "attempts": 1,
+      "latencyMs": null,
+      "sources": [
+        "anye-status"
+      ],
+      "notes": [
+        "CloudFlare",
+        "厚浪云"
+      ],
+      "directorySignals": [
+        {
+          "source": "anye-status",
+          "state": "online",
+          "access": "public",
+          "checkedAt": "2026-12-16 16:46:01",
+          "name": "厚浪云",
+          "tags": [
+            "厚浪云",
+            "CloudFlare"
+          ]
+        }
+      ],
+      "firstListed": "2026-12-16T08:56:03.594Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": null,
+      "consecutiveFailures": 1
     },
     {
       "host": "docker.lefu.men",
@@ -279,7 +401,7 @@
       "manifestStatus": 200,
       "tokenUsed": true,
       "attempts": 1,
-      "latencyMs": 790,
+      "latencyMs": 4501,
       "sources": [
         "dongyubin"
       ],
@@ -288,8 +410,8 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
       "consecutiveFailures": 0
     },
     {
@@ -298,27 +420,33 @@
       "name": "DaoCloud",
       "access": "public",
       "status": "available",
-      "verification": "status-page",
-      "reason": "本次自动实测失败（请求超时（6000ms））；国内状态页仍显示在线，暂保留",
-      "httpStatus": null,
-      "v2Status": null,
-      "manifestStatus": null,
-      "tokenUsed": false,
-      "attempts": 2,
-      "latencyMs": null,
+      "verification": "probe",
+      "reason": null,
+      "httpStatus": 200,
+      "v2Status": 401,
+      "manifestStatus": 200,
+      "tokenUsed": true,
+      "attempts": 1,
+      "latencyMs": 393,
       "sources": [
         "anye-status",
         "daocloud-readme",
+        "dockercopilot-accel",
+        "dogo-default-list",
         "dongyubin",
         "mirror-lens-seed",
         "mirror-monitor-candidates",
         "thanks-mirror",
         "toolshu",
+        "trailsnap-list",
         "y0ngb1n-gist"
       ],
       "notes": [
         "DaoCloud",
+        "DockerCopilot 内置加速站",
         "Thanks-Mirror Docker-hub 章节",
+        "TrailSnap 中国镜像列表",
+        "dogo 默认测速列表",
         "dongyubin 近期可用列表",
         "y0ngb1n 历史镜像列表",
         "实测可用，标准 /v2/",
@@ -331,7 +459,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "public",
-          "checkedAt": "2026-12-16 16:24:10",
+          "checkedAt": "2026-12-16 16:46:00",
           "name": "DaoCloud",
           "tags": [
             "DaoCloud",
@@ -351,24 +479,24 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 2
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
+      "consecutiveFailures": 0
     },
     {
       "host": "docker.mrxn.net",
       "url": "https://docker.mrxn.net",
       "name": "docker.mrxn.net",
       "access": "public",
-      "status": "available",
-      "verification": "probe",
-      "reason": null,
-      "httpStatus": 200,
-      "v2Status": 401,
-      "manifestStatus": 200,
-      "tokenUsed": true,
-      "attempts": 1,
-      "latencyMs": 1804,
+      "status": "invalid",
+      "verification": null,
+      "reason": "请求超时（6000ms）",
+      "httpStatus": null,
+      "v2Status": null,
+      "manifestStatus": null,
+      "tokenUsed": false,
+      "attempts": 2,
+      "latencyMs": null,
       "sources": [
         "dongyubin"
       ],
@@ -377,9 +505,9 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:35:41.315Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
       "lastAvailable": "2026-12-16T08:39:59.183Z",
-      "consecutiveFailures": 0
+      "consecutiveFailures": 1
     },
     {
       "host": "docker.mybacc.com",
@@ -394,7 +522,7 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 5199,
+      "latencyMs": 2337,
       "sources": [
         "dongyubin"
       ],
@@ -403,8 +531,8 @@
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
       "consecutiveFailures": 0
     },
     {
@@ -420,7 +548,7 @@
       "manifestStatus": 200,
       "tokenUsed": true,
       "attempts": 1,
-      "latencyMs": 7873,
+      "latencyMs": 265,
       "sources": [
         "anye-status"
       ],
@@ -434,7 +562,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "public",
-          "checkedAt": "2026-12-16 16:24:08",
+          "checkedAt": "2026-12-16 16:45:59",
           "name": "SparkCR",
           "tags": [
             "瞳日网络科技",
@@ -444,9 +572,50 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
       "consecutiveFailures": 0
+    },
+    {
+      "host": "docker.xuanyuan.dev",
+      "url": "https://docker.xuanyuan.dev",
+      "name": "轩辕镜像",
+      "access": "login",
+      "status": "available",
+      "verification": "restricted",
+      "reason": "来源标注需登录后使用；当前探测点：获取拉取令牌失败（令牌接口返回 HTTP 401 或非 JSON）",
+      "httpStatus": 401,
+      "v2Status": 401,
+      "manifestStatus": 401,
+      "tokenUsed": false,
+      "attempts": 1,
+      "latencyMs": null,
+      "sources": [
+        "anye-status"
+      ],
+      "notes": [
+        "CloudFlare",
+        "源码跳动",
+        "需登陆"
+      ],
+      "directorySignals": [
+        {
+          "source": "anye-status",
+          "state": "online",
+          "access": "login",
+          "checkedAt": "2026-12-16 16:46:00",
+          "name": "轩辕镜像",
+          "tags": [
+            "源码跳动",
+            "CloudFlare",
+            "需登陆"
+          ]
+        }
+      ],
+      "firstListed": "2026-12-16T08:56:03.594Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": null,
+      "consecutiveFailures": 1
     },
     {
       "host": "docker.xuanyuan.me",
@@ -454,23 +623,25 @@
       "name": "轩辕镜像",
       "access": "public",
       "status": "available",
-      "verification": "probe",
-      "reason": null,
-      "httpStatus": 200,
-      "v2Status": 403,
-      "manifestStatus": 200,
+      "verification": "status-page",
+      "reason": "本次自动实测失败（请求超时（15000ms））；国内状态页仍显示在线，暂保留",
+      "httpStatus": null,
+      "v2Status": 401,
+      "manifestStatus": null,
       "tokenUsed": false,
-      "attempts": 1,
-      "latencyMs": 8042,
+      "attempts": 2,
+      "latencyMs": null,
       "sources": [
         "anye-status",
         "dongyubin",
         "mirror-lens-seed",
         "mirror-monitor-candidates",
-        "toolshu"
+        "toolshu",
+        "trailsnap-list"
       ],
       "notes": [
         "CloudFlare",
+        "TrailSnap 中国镜像列表",
         "dongyubin 近期可用列表",
         "实测可用，标准 /v2/",
         "源码跳动"
@@ -480,7 +651,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "public",
-          "checkedAt": "2026-12-16 16:24:09",
+          "checkedAt": "2026-12-16 16:46:00",
           "name": "轩辕镜像",
           "tags": [
             "源码跳动",
@@ -499,38 +670,81 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
       "lastAvailable": "2026-12-16T08:39:59.183Z",
-      "consecutiveFailures": 0
+      "consecutiveFailures": 1
+    },
+    {
+      "host": "docker.xuanyuan.run",
+      "url": "https://docker.xuanyuan.run",
+      "name": "轩辕镜像",
+      "access": "login",
+      "status": "available",
+      "verification": "restricted",
+      "reason": "来源标注需登录后使用；当前探测点：获取拉取令牌失败（令牌接口返回 HTTP 401 或非 JSON）",
+      "httpStatus": 401,
+      "v2Status": 401,
+      "manifestStatus": 401,
+      "tokenUsed": false,
+      "attempts": 1,
+      "latencyMs": null,
+      "sources": [
+        "anye-status"
+      ],
+      "notes": [
+        "源码跳动",
+        "白山云 CDN",
+        "需登陆"
+      ],
+      "directorySignals": [
+        {
+          "source": "anye-status",
+          "state": "online",
+          "access": "login",
+          "checkedAt": "2026-12-16 16:46:00",
+          "name": "轩辕镜像",
+          "tags": [
+            "源码跳动",
+            "白山云 CDN",
+            "需登陆"
+          ]
+        }
+      ],
+      "firstListed": "2026-12-16T08:56:03.594Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": null,
+      "consecutiveFailures": 1
     },
     {
       "host": "dockerproxy.com",
       "url": "https://dockerproxy.com",
       "name": "Docker 镜像代理",
       "access": "public",
-      "status": "available",
-      "verification": "probe",
-      "reason": null,
-      "httpStatus": 200,
-      "v2Status": 200,
-      "manifestStatus": 200,
+      "status": "invalid",
+      "verification": null,
+      "reason": "请求超时（6000ms）",
+      "httpStatus": null,
+      "v2Status": null,
+      "manifestStatus": null,
       "tokenUsed": false,
-      "attempts": 1,
-      "latencyMs": 1348,
+      "attempts": 2,
+      "latencyMs": null,
       "sources": [
+        "dogo-default-list",
         "mirror-monitor-candidates",
         "thanks-mirror",
         "y0ngb1n-gist"
       ],
       "notes": [
         "Thanks-Mirror Docker-hub 章节",
+        "dogo 默认测速列表",
         "y0ngb1n 历史镜像列表"
       ],
       "directorySignals": [],
       "firstListed": "2026-12-16T08:35:41.315Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
       "lastAvailable": "2026-12-16T08:39:59.183Z",
-      "consecutiveFailures": 0
+      "consecutiveFailures": 1
     },
     {
       "host": "dockerproxy.cool",
@@ -538,14 +752,14 @@
       "name": "SUNBALCONY 1",
       "access": "public",
       "status": "available",
-      "verification": "probe",
-      "reason": null,
-      "httpStatus": 200,
+      "verification": "status-page",
+      "reason": "本次自动实测失败（不代理 Docker Hub（library/alpine:latest 返回 404））；国内状态页仍显示在线，暂保留",
+      "httpStatus": 404,
       "v2Status": 200,
-      "manifestStatus": 200,
+      "manifestStatus": 404,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 839,
+      "latencyMs": null,
       "sources": [
         "anye-status"
       ],
@@ -558,7 +772,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "public",
-          "checkedAt": "2026-12-16 16:24:12",
+          "checkedAt": "2026-12-16 16:46:02",
           "name": "SUNBALCONY 1",
           "tags": [
             "ipip.icu 博主",
@@ -567,9 +781,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
       "lastAvailable": "2026-12-16T08:39:59.183Z",
-      "consecutiveFailures": 0
+      "consecutiveFailures": 1
     },
     {
       "host": "dockerproxy.net",
@@ -584,17 +798,19 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 972,
+      "latencyMs": 1425,
       "sources": [
         "anye-status",
         "dongyubin",
         "mirror-lens-seed",
         "mirror-monitor-candidates",
-        "toolshu"
+        "toolshu",
+        "trailsnap-list"
       ],
       "notes": [
         "DockerProxy",
         "Oracle CDN",
+        "TrailSnap 中国镜像列表",
         "dongyubin 近期可用列表",
         "实测可用，无 challenge 直接 200"
       ],
@@ -603,7 +819,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "public",
-          "checkedAt": "2026-12-16 16:24:09",
+          "checkedAt": "2026-12-16 16:46:00",
           "name": "DockerProxy",
           "tags": [
             "DockerProxy",
@@ -622,8 +838,8 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
       "consecutiveFailures": 0
     },
     {
@@ -632,14 +848,14 @@
       "name": "HubFast",
       "access": "public",
       "status": "available",
-      "verification": "status-page",
-      "reason": "本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留",
-      "httpStatus": 403,
-      "v2Status": 403,
-      "manifestStatus": 403,
+      "verification": "probe",
+      "reason": null,
+      "httpStatus": 200,
+      "v2Status": 200,
+      "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": null,
+      "latencyMs": 4577,
       "sources": [
         "dongyubin",
         "mirror-monitor-candidates",
@@ -661,9 +877,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 2
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
+      "consecutiveFailures": 0
     },
     {
       "host": "hub.1panel.dev",
@@ -678,7 +894,7 @@
       "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": 4372,
+      "latencyMs": 2871,
       "sources": [
         "anye-status"
       ],
@@ -691,7 +907,7 @@
           "source": "anye-status",
           "state": "online",
           "access": "public",
-          "checkedAt": "2026-12-16 16:24:12",
+          "checkedAt": "2026-12-16 16:46:01",
           "name": "1Panel 三方镜像源",
           "tags": [
             "1Panel 核心用户无名驱动",
@@ -700,9 +916,53 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:39:59.183Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
       "consecutiveFailures": 0
+    },
+    {
+      "host": "mirror.ccs.tencentyun.com",
+      "url": "https://mirror.ccs.tencentyun.com",
+      "name": "腾讯云镜像仓库",
+      "access": "private",
+      "status": "available",
+      "verification": "restricted",
+      "reason": "来源标注仅特定网络或云内网可用；当前探测点：域名无法解析（ENOTFOUND）",
+      "httpStatus": null,
+      "v2Status": null,
+      "manifestStatus": null,
+      "tokenUsed": false,
+      "attempts": 1,
+      "latencyMs": null,
+      "sources": [
+        "anye-status",
+        "dongyubin",
+        "mirror-monitor-candidates",
+        "y0ngb1n-gist"
+      ],
+      "notes": [
+        "dongyubin 近期可用列表",
+        "y0ngb1n 历史镜像列表",
+        "仅限腾讯云内网",
+        "腾讯云"
+      ],
+      "directorySignals": [
+        {
+          "source": "anye-status",
+          "state": "online",
+          "access": "private",
+          "checkedAt": "2026-12-16 16:45:59",
+          "name": "腾讯云镜像仓库",
+          "tags": [
+            "腾讯云",
+            "仅限腾讯云内网"
+          ]
+        }
+      ],
+      "firstListed": "2026-12-16T08:56:03.594Z",
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": null,
+      "consecutiveFailures": 1
     },
     {
       "host": "proxy.vvvv.ee",
@@ -710,14 +970,14 @@
       "name": "离线镜像",
       "access": "public",
       "status": "available",
-      "verification": "status-page",
-      "reason": "本次自动实测失败（镜像清单要求鉴权，当前探测点无法匿名拉取）；国内状态页仍显示在线，暂保留",
-      "httpStatus": 403,
-      "v2Status": 403,
-      "manifestStatus": 403,
+      "verification": "probe",
+      "reason": null,
+      "httpStatus": 200,
+      "v2Status": 200,
+      "manifestStatus": 200,
       "tokenUsed": false,
       "attempts": 1,
-      "latencyMs": null,
+      "latencyMs": 2988,
       "sources": [
         "dongyubin",
         "mirror-monitor-candidates",
@@ -739,9 +999,9 @@
         }
       ],
       "firstListed": "2026-12-16T08:29:56.435Z",
-      "lastChecked": "2026-12-16T08:39:59.183Z",
-      "lastAvailable": "2026-12-16T08:29:56.435Z",
-      "consecutiveFailures": 2
+      "lastChecked": "2026-12-16T08:56:03.594Z",
+      "lastAvailable": "2026-12-16T08:56:03.594Z",
+      "consecutiveFailures": 0
     }
   ]
 }

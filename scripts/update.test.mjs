@@ -10,12 +10,15 @@ import {
   mergeDraftCandidates,
   normalizeMirrorUrl,
   parseAnyEStatus,
+  parseCopilotAccelGo,
+  parseDogoConfig,
   parseDongyubinReadme,
   parseGistMarkdown,
   parseMirrorCandidatesPhp,
   parseMirrorLensSeed,
   parseThanksMirrorReadme,
   parseToolshuHtml,
+  parseTrailSnapScript,
 } from "./sources.mjs";
 import {
   classifyTrackedMirror,
@@ -194,6 +197,44 @@ test("parses Docker seed entries and ignores GitHub proxies", () => {
   assert.deepEqual(hosts, ["docker.1panel.dev", "docker.m.daocloud.io"]);
 });
 
+test("parses additional community accelerator lists and current seeds", () => {
+  const copilot = parseCopilotAccelGo(`
+var DefaultAcceleratorHostList = []string{
+  "docker.1ms.run", "docker.m.daocloud.io", "proxy.1panel.live", "docker.anye.in",
+}
+`);
+  assert.deepEqual(mergeDraftCandidates(copilot).map((item) => item.host), [
+    "docker.1ms.run",
+    "docker.anye.in",
+    "docker.m.daocloud.io",
+    "proxy.1panel.live",
+  ]);
+
+  const trailSnap = parseTrailSnapScript(`
+$ChinaMirrorList = @(
+  "https://docker.agsv.top",
+  "https://docker.jijiai.cn",
+  "https://hub.1panel.dev"
+)
+`);
+  assert.deepEqual(mergeDraftCandidates(trailSnap).map((item) => item.host), [
+    "docker.agsv.top",
+    "docker.jijiai.cn",
+    "hub.1panel.dev",
+  ]);
+
+  const dogo = parseDogoConfig(`
+Mirrors: []string{
+  "https://docker.registry.cyou",
+  "https://docker.m.daocloud.io",
+}
+`);
+  assert.deepEqual(mergeDraftCandidates(dogo).map((item) => item.host), [
+    "docker.m.daocloud.io",
+    "docker.registry.cyou",
+  ]);
+});
+
 test("Thanks-Mirror parser keeps Docker-hub domains and skips help links", () => {
   const markdown = `
 ### Docker-hub
@@ -325,6 +366,21 @@ test("only established mirrors are struck when a later probe fails", () => {
   const probesOk = classifyTrackedMirror({ signals: [] }, { kind: "available" }, false);
   assert.equal(probesOk.status, "available");
   assert.equal(probesOk.verification, "probe");
+  const restricted = classifyTrackedMirror(
+    { host: "docker.xuanyuan.run", access: "login", signals: [{ state: "online" }] },
+    failedProbe,
+    false,
+  );
+  assert.equal(restricted.status, "available");
+  assert.equal(restricted.verification, "restricted");
+  assert.equal(
+    classifyTrackedMirror(
+      { host: "docker.xuanyuan.run", access: "login", signals: [] },
+      failedProbe,
+      false,
+    ).status,
+    "invalid",
+  );
 });
 
 test("previous status-page signals do not become permanently stale", () => {
@@ -345,7 +401,7 @@ test("README contains only one table, with struck-through rows only for later fa
   const data = {
     updatedAt: "2026-12-16T02:00:00.000Z",
     probeImage: "library/alpine:latest",
-    summary: { total: 3, available: 2, invalid: 1 },
+    summary: { total: 4, available: 3, invalid: 1 },
     sourceRuns: [
       {
         id: "dongyubin",
@@ -384,6 +440,19 @@ test("README contains only one table, with struck-through rows only for later fa
         lastChecked: "2026-12-16T02:00:00.000Z",
       },
       {
+        host: "restricted.example.com",
+        url: "https://restricted.example.com",
+        name: "登录示例",
+        access: "login",
+        status: "available",
+        verification: "restricted",
+        reason: "来源标注需登录后使用；当前探测点：镜像清单返回 401",
+        latencyMs: null,
+        sources: ["anye-status"],
+        lastAvailable: null,
+        lastChecked: "2026-12-16T02:00:00.000Z",
+      },
+      {
         host: "dead.example.com",
         url: "https://dead.example.com",
         name: "失效示例",
@@ -399,17 +468,20 @@ test("README contains only one table, with struck-through rows only for later fa
   };
   const markdown = renderReadme(data);
   assert.equal((markdown.match(/^\| --- /gm) || []).length, 1);
-  assert.match(markdown, /共 \*\*3\*\* 个国内镜像源：\*\*2\*\* 个可用，\*\*1\*\* 个已失效/);
+  assert.match(markdown, /共 \*\*4\*\* 个国内镜像源：\*\*3\*\* 个可用，\*\*1\*\* 个已失效/);
   assert.match(markdown, /\| \[https:\/\/live\.example\.com\]\(https:\/\/live\.example\.com\) \| 可用示例 \| 可用 \| 匿名 manifest 实测通过 \|/);
   assert.match(markdown, /"https:\/\/live\.example\.com"/);
   assert.match(markdown, /\| \[https:\/\/fallback\.example\.com\]\(https:\/\/fallback\.example\.com\) \| 状态页示例 \| 可用（状态页） \|/);
   assert.doesNotMatch(markdown, /~~https:\/\/fallback\.example\.com~~/);
+  assert.match(markdown, /\| \[https:\/\/restricted\.example\.com\]\(https:\/\/restricted\.example\.com\) \| 登录示例 \| 可用（需登录） \|/);
+  assert.doesNotMatch(markdown, /"https:\/\/restricted\.example\.com"/);
   assert.match(markdown, /~~https:\/\/dead\.example\.com~~/);
   assert.match(markdown, /域名无法解析（ENOTFOUND）/);
   assert.doesNotMatch(markdown, /## 受限源/);
   assert.doesNotMatch(markdown, /## 已失效镜像源/);
   assert.doesNotMatch(markdown, /## 数据来源/);
   assert.doesNotMatch(markdown, /收录来源/);
+  assert.doesNotMatch(markdown, /## 收录与更新规则/);
 });
 
 test("mapLimit preserves result order while limiting concurrency", async () => {
