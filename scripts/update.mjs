@@ -38,6 +38,10 @@ function hasOnlineSignal(candidate) {
   return (candidate.signals ?? []).some((signal) => signal.state === "online");
 }
 
+function hasKnownRateLimitNote(candidate) {
+  return (candidate.notes ?? []).some((note) => /高负载常 429|429 限流/.test(note));
+}
+
 function isKnownRestricted(candidate) {
   return (
     candidate.access === "login" ||
@@ -84,6 +88,13 @@ export function combineWithPrevious(currentCandidates, previousMirrors = []) {
 export function classifyTrackedMirror(candidate, probe, wasTracked) {
   if (probe.kind === "available") {
     return { status: "available", verification: "probe", reason: null };
+  }
+  if (probe.httpStatus === 429 && hasKnownRateLimitNote(candidate)) {
+    return {
+      status: "available",
+      verification: "rate-limited",
+      reason: "镜像站返回 HTTP 429，服务端点在线但当前受到限流",
+    };
   }
   if (isKnownRestricted(candidate) && hasOnlineSignal(candidate)) {
     const privateNetwork =

@@ -385,6 +385,13 @@ test("only established mirrors are struck when a later probe fails", () => {
     ).status,
     "invalid",
   );
+  const rateLimited = classifyTrackedMirror(
+    { host: "docker.1panel.top", signals: [], notes: ["高负载常 429，等负载降下来"] },
+    { kind: "failed", httpStatus: 429, reason: "请求被限流（HTTP 429）" },
+    false,
+  );
+  assert.equal(rateLimited.status, "available");
+  assert.equal(rateLimited.verification, "rate-limited");
 });
 
 test("previous status-page signals do not become permanently stale", () => {

@@ -29,6 +29,7 @@ export function formatShanghaiTime(value) {
 function activeRow(mirror) {
   const viaStatusPage = mirror.verification === "status-page";
   const restricted = mirror.verification === "restricted";
+  const rateLimited = mirror.verification === "rate-limited";
   const privateNetwork = mirror.access === "private" || mirror.host === "mirror.ccs.tencentyun.com";
   const status = restricted
     ? privateNetwork
@@ -36,12 +37,16 @@ function activeRow(mirror) {
       : "可用（需登录）"
     : viaStatusPage
       ? "可用（状态页）"
-      : "可用";
+      : rateLimited
+        ? "可用（限流）"
+        : "可用";
   const note = restricted
     ? mirror.reason || "来源标注需要登录或仅特定网络可用"
     : viaStatusPage
       ? mirror.reason || "本次自动实测未通过，但国内状态页仍显示在线"
-      : "匿名 manifest 实测通过";
+      : rateLimited
+        ? mirror.reason || "服务端点在线但当前受到限流"
+        : "匿名 manifest 实测通过";
   return `| [https://${mirror.host}](https://${mirror.host}) | ${escapeCell(mirror.name)} | ${status} | ${escapeCell(note)} | ${formatShanghaiTime(mirror.lastChecked)} |`;
 }
 
@@ -55,8 +60,8 @@ export function renderReadme(data) {
     .filter((mirror) => mirror.status === "available")
     .sort((a, b) => {
       const verificationOrder =
-        (a.verification === "probe" ? 0 : a.verification === "status-page" ? 1 : 2) -
-        (b.verification === "probe" ? 0 : b.verification === "status-page" ? 1 : 2);
+        ({ probe: 0, "status-page": 1, "rate-limited": 2, restricted: 3 }[a.verification] ?? 4) -
+        ({ probe: 0, "status-page": 1, "rate-limited": 2, restricted: 3 }[b.verification] ?? 4);
       return (
         verificationOrder ||
         (a.latencyMs ?? Number.MAX_SAFE_INTEGER) - (b.latencyMs ?? Number.MAX_SAFE_INTEGER) ||
