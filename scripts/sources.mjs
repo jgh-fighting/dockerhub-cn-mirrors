@@ -244,15 +244,22 @@ function extractMirrorTokens(cell) {
   return [...new Set(values)];
 }
 
-function parseMirrorTable(section, { source, state, note, namePriority }) {
+function parseMirrorTable(
+  section,
+  { source, state, note, namePriority, acceleratorIndex = -1, accessColumns = null },
+) {
   const drafts = [];
   for (const rawLine of String(section).split(/\r?\n/)) {
     const line = rawLine.trim();
-    if (!line.startsWith("|")) continue;
-    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    if (!line.includes("|")) continue;
+    const cells = (line.startsWith("|") ? line.split("|").slice(1, -1) : line.split("|"))
+      .map((cell) => cell.trim());
     if (cells.length < 2 || /^[-:\s]+$/.test(cells.join(""))) continue;
     if (/镜像加速器地址|DockerHub镜像仓库/.test(cells.join(" "))) continue;
-    const acceleratorCell = cells[cells.length - 1];
+    const acceleratorCell = cells[acceleratorIndex < 0 ? cells.length - 1 : acceleratorIndex] ?? "";
+    const accessText = accessColumns
+      ? cells.slice(accessColumns[0], accessColumns[1] + 1).join(" ")
+      : `${cells[0]} ${acceleratorCell}`;
     let tokens = extractMirrorTokens(acceleratorCell);
     if (tokens.length === 0) tokens = extractMirrorTokens(cells[0]);
     for (const token of tokens) {
@@ -262,8 +269,8 @@ function parseMirrorTable(section, { source, state, note, namePriority }) {
         url,
         name: cleanName(cells[0]),
         namePriority,
-        access: /需登[录陆]|只支持内网|内网访问|需要注册/.test(`${cells[0]} ${acceleratorCell}`)
-          ? /内网/.test(`${cells[0]} ${acceleratorCell}`)
+        access: /需登[录陆]|只支持内网|仅供内部访问|内网访问|需要注册/.test(accessText)
+          ? /内网|内部访问/.test(accessText)
             ? "private"
             : "login"
           : "public",
@@ -362,6 +369,8 @@ export function parseGistMarkdown(markdown) {
     state: "unknown",
     note: "y0ngb1n 历史镜像列表",
     namePriority: 50,
+    acceleratorIndex: 1,
+    accessColumns: [1, 2],
   });
 }
 
@@ -584,6 +593,7 @@ export async function collectCandidates({ fetchImpl = fetch, logger = console } 
           const text = await fetchText(url, { fetchImpl });
           const drafts = source.parser(text);
           if (!Array.isArray(drafts)) throw new Error("解析器未返回数组");
+          if (drafts.length === 0) throw new Error("解析结果为空");
           return {
             id: source.id,
             name: source.name,

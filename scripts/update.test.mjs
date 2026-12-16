@@ -11,6 +11,7 @@ import {
   normalizeMirrorUrl,
   parseAnyEStatus,
   parseDongyubinReadme,
+  parseGistMarkdown,
   parseMirrorCandidatesPhp,
   parseMirrorLensSeed,
   parseThanksMirrorReadme,
@@ -159,6 +160,22 @@ $after = ['https://ignored.example.com'];
 `;
   const hosts = mergeDraftCandidates(parseMirrorCandidatesPhp(php)).map((item) => item.host);
   assert.deepEqual(hosts, ["docker.1ms.run", "hub1.nat.tf"]);
+});
+
+test("parses the pipe-less Markdown table in the historical gist", () => {
+  const markdown = `
+镜像加速器 | 镜像加速器地址 | 专属加速器？ | 其它加速？
+--- | --- | --- | ---
+[DaoCloud 镜像站](https://github.com/DaoCloud/public-image-mirror) | \`https://docker.m.daocloud.io\` | 白名单模式 | Docker Hub
+[Azure 中国镜像](https://example.com) | \`https://dockerhub.azk8s.cn\` | [仅供内部访问](https://example.com) | Docker Hub
+[阿里云](https://example.com) | \`https://<your_code>.mirror.aliyuncs.com\` | 需登录，系统分配 | Docker Hub
+
+⚠️ 后面不是表格
+`;
+  const merged = mergeDraftCandidates(parseGistMarkdown(markdown));
+  assert.deepEqual(merged.map((item) => item.host), ["docker.m.daocloud.io", "dockerhub.azk8s.cn"]);
+  assert.equal(merged[0].access, "public");
+  assert.equal(merged[1].access, "private");
 });
 
 test("parses Docker seed entries and ignores GitHub proxies", () => {
