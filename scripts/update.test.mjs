@@ -7,6 +7,7 @@ import {
 } from "./probe.mjs";
 import { renderReadme } from "./render.mjs";
 import {
+  discoverGitHubSources,
   mergeDraftCandidates,
   normalizeMirrorUrl,
   parseAnyEStatus,
@@ -16,6 +17,7 @@ import {
   parseGistMarkdown,
   parseMirrorCandidatesPhp,
   parseMirrorLensSeed,
+  parseLooseMirrorDrafts,
   parseThanksMirrorReadme,
   parseToolshuHtml,
   parseTrailSnapScript,
@@ -233,6 +235,62 @@ Mirrors: []string{
     "docker.m.daocloud.io",
     "docker.registry.cyou",
   ]);
+});
+
+test("loose README parser extracts mirror hosts without collecting docs or GitHub links", () => {
+  const drafts = parseLooseMirrorDrafts(`
+# Docker 镜像加速
+主源：https://docker.loose-one.cn/v2/
+备用：docker.loose-two.com
+文档：https://docs.docker.com 和 https://github.com/example/repo
+普通网站：https://example.com
+`, "auto-test", "GitHub 自动发现");
+  assert.deepEqual(mergeDraftCandidates(drafts).map((item) => item.host), [
+    "docker.loose-one.cn",
+    "docker.loose-two.com",
+  ]);
+});
+
+test("GitHub source discovery skips fixed repos and fetches README candidates", async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, headers: options.headers });
+    if (url.includes("/search/repositories?")) {
+      return new Response(JSON.stringify({
+        items: [
+          {
+            full_name: "new-owner/new-mirror-list",
+            description: "2026 Docker 镜像加速列表",
+            pushed_at: "2026-12-16T08:00:00Z",
+            html_url: "https://github.com/new-owner/new-mirror-list",
+          },
+          {
+            full_name: "dongyubin/DockerHub",
+            description: "Docker 镜像加速",
+            pushed_at: "2026-12-17T08:00:00Z",
+            html_url: "https://github.com/dongyubin/DockerHub",
+          },
+        ],
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (url === "https://api.github.com/repos/new-owner/new-mirror-list/readme") {
+      return new Response("推荐 https://docker.dynamic-one.cn 和 docker.1panel.live", { status: 200 });
+    }
+    return new Response("not found", { status: 404 });
+  };
+  const run = await discoverGitHubSources({
+    fetchImpl,
+    token: "test-token",
+    queries: ["docker 镜像加速"],
+    logger: { warn() {} },
+  });
+  assert.equal(run.ok, true);
+  assert.deepEqual(run.repositories, ["new-owner/new-mirror-list"]);
+  assert.deepEqual(mergeDraftCandidates(run.drafts).map((item) => item.host), [
+    "docker.1panel.live",
+    "docker.dynamic-one.cn",
+  ]);
+  assert.ok(calls.some((call) => call.headers.Authorization === "Bearer test-token"));
 });
 
 test("Thanks-Mirror parser keeps Docker-hub domains and skips help links", () => {

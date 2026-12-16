@@ -7,9 +7,28 @@ const EXCLUDED_HOSTS = new Set([
   "raw.githubusercontent.com",
   "hub.docker.com",
   "registry-1.docker.io",
+  "index.docker.io",
+  "auth.docker.io",
   "docker.io",
+  "www.docker.com",
+  "store.docker.com",
+  "forums.docker.com",
+  "success.docker.com",
+  "cdn.jsdelivr.net",
+  "goproxy.cn",
+  "hf-mirror.com",
+  "mirror.gcr.io",
+  "registry.k8s.io",
+  "mirror.aliyuncs.com",
+  "mirrors.ustc.edu.cn",
+  "mirrors.tuna.tsinghua.edu.cn",
+  "get.xuanyuan.dev",
+  "get.xuanyuan.me",
   "swr.cn-north-1.myhuaweicloud.com",
   "registry.cn-hangzhou.aliyuncs.com",
+  "registry.cn-beijing.aliyuncs.com",
+  "registry.cn-shanghai.aliyuncs.com",
+  "registry.cn-shenzhen.aliyuncs.com",
   "docs.docker.com",
   "toolshu.com",
   "status.anye.xyz",
@@ -506,6 +525,136 @@ export const COMMUNITY_SEED_HOSTS = [
   "docker.3ms.ru",
 ];
 
+export const DYNAMIC_DISCOVERY_QUERIES = [
+  "docker 镜像加速",
+  "dockerhub 镜像",
+  "docker 镜像源 2026",
+  "docker registry mirror 国内",
+  "DockerHub 加速",
+  "docker 镜像加速器",
+  "dockerhub mirror china",
+];
+
+const STATIC_REPOSITORY_KEYS = new Set(
+  [
+    "jgh-fighting/dockerhub-cn-mirrors",
+    "dongyubin/DockerHub",
+    "mcwlgzs/docker-mirror-monitor",
+    "zggnh12345/mirror-lens",
+    "DaoCloud/public-image-mirror",
+    "kubesre/docker-registry-mirrors",
+    "eryajf/Thanks-Mirror",
+    "po9873/dockercopilot-accel",
+    "LC044/TrailSnap",
+    "YMC-GitHub/dogo",
+  ].map((name) => name.toLowerCase()),
+);
+
+const MIRROR_HOST_HINT = /(docker|hub|mirror|registry|proxy|1panel|daocloud|1ms|xuanyuan|rat\.dev|hubfast|fnnas|agsv|nmqu|amingg|jsdelivr|dockercf)/i;
+
+export function parseLooseMirrorDrafts(sourceText, sourceId, note = "") {
+  const text = String(sourceText).slice(0, 300000);
+  const values = [];
+  for (const match of text.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)) {
+    values.push(match[1]);
+  }
+  for (const match of text.matchAll(/(?:^|[\s`|("':：])((?:[a-z0-9-]+\.)+(?:cn|com|net|org|io|run|me|dev|top|xyz|site|cloud|link|cc|vip|live|fyi|work|ru|ee|pro|icu|info|co|app|online|store))(?=[\s`|)"'，。；、/]|$)/gim)) {
+    values.push(match[1]);
+  }
+  const hosts = [...new Set(values.map((value) => value.toLowerCase()))].filter((host) =>
+    MIRROR_HOST_HINT.test(host),
+  );
+  return draftsFromUrls(hosts, { source: sourceId, note });
+}
+
+export async function discoverGitHubSources({
+  fetchImpl = fetch,
+  token = process.env.GITHUB_TOKEN || "",
+  logger = console,
+  queries = DYNAMIC_DISCOVERY_QUERIES,
+  maxRepos = 24,
+} = {}) {
+  const baseHeaders = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": USER_AGENT,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+  const repos = new Map();
+  const errors = [];
+  for (const query of queries) {
+    try {
+      const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=updated&order=desc&per_page=20`;
+      const response = await fetchImpl(url, {
+        headers: baseHeaders,
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      for (const repo of payload.items ?? []) {
+        const fullName = String(repo.full_name ?? "");
+        if (!fullName || STATIC_REPOSITORY_KEYS.has(fullName.toLowerCase())) continue;
+        const repoText = `${fullName} ${repo.description ?? ""}`;
+        if (
+          !/docker|dockerhub|容器|container/i.test(repoText) ||
+          !/镜像|加速|mirror|registry|proxy|pull/i.test(repoText)
+        ) {
+          continue;
+        }
+        repos.set(fullName.toLowerCase(), {
+          fullName,
+          updatedAt: repo.pushed_at || repo.updated_at || "",
+          htmlUrl: repo.html_url || `https://github.com/${fullName}`,
+        });
+      }
+    } catch (error) {
+      const message = `仓库搜索失败 (${query}): ${error?.message ?? String(error)}`;
+      errors.push(message);
+      logger.warn(`[sources] ${message}`);
+    }
+  }
+
+  const selectedRepos = [...repos.values()]
+    .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+    .slice(0, maxRepos);
+  const drafts = [];
+  let successfulRepos = 0;
+  for (const repo of selectedRepos) {
+    try {
+      const url = `https://api.github.com/repos/${repo.fullName}/readme`;
+      const response = await fetchImpl(url, {
+        headers: { ...baseHeaders, Accept: "application/vnd.github.raw+json" },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      const sourceId = `auto-github-${repo.fullName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+      const repoDrafts = parseLooseMirrorDrafts(
+        text,
+        sourceId,
+        `GitHub 自动发现：${repo.fullName}`,
+      );
+      if (repoDrafts.length > 0) {
+        successfulRepos += 1;
+        drafts.push(...repoDrafts);
+      }
+    } catch (error) {
+      errors.push(`${repo.fullName}: ${error?.message ?? String(error)}`);
+    }
+  }
+  const uniqueHosts = new Set(drafts.map((draft) => normalizeMirrorUrl(draft.url)).filter(Boolean));
+  return {
+    id: "github-auto-discovery",
+    name: "GitHub 近期仓库自动发现",
+    url: `https://github.com/search?q=${encodeURIComponent(DYNAMIC_DISCOVERY_QUERIES[0])}&type=repositories&s=updated&o=desc`,
+    ok: successfulRepos > 0,
+    count: uniqueHosts.size,
+    scannedRepos: selectedRepos.length,
+    repositories: selectedRepos.map((repo) => repo.fullName),
+    drafts,
+    error: errors.length > 0 ? errors.slice(0, 8).join(" | ") : null,
+  };
+}
+
 export const SOURCE_DEFINITIONS = [
   {
     id: "anye-status",
@@ -665,7 +814,13 @@ export function mergeDraftCandidates(drafts) {
     .sort((a, b) => a.host.localeCompare(b.host));
 }
 
-export async function collectCandidates({ fetchImpl = fetch, logger = console } = {}) {
+export async function collectCandidates({
+  fetchImpl = fetch,
+  logger = console,
+  token = process.env.GITHUB_TOKEN || "",
+  dynamicDiscovery = true,
+  dynamicMaxRepos = 24,
+} = {}) {
   const fetchedRuns = await Promise.all(
     SOURCE_DEFINITIONS.map(async (source) => {
       const errors = [];
@@ -707,6 +862,22 @@ export async function collectCandidates({ fetchImpl = fetch, logger = console } 
     source: "community-seeds",
     note: "社区公开候选补充",
   });
+  const autoRun = dynamicDiscovery
+    ? await discoverGitHubSources({ fetchImpl, logger, token, maxRepos: dynamicMaxRepos })
+    : {
+        id: "github-auto-discovery",
+        name: "GitHub 近期仓库自动发现",
+        url: "https://github.com/search?q=docker+mirror&type=repositories",
+        ok: true,
+        count: 0,
+        scannedRepos: 0,
+        repositories: [],
+        drafts: [],
+        error: null,
+      };
+  logger.log(
+    `[sources] GitHub 自动发现扫描 ${autoRun.scannedRepos} 个近期仓库，解析 ${autoRun.count} 个唯一候选${autoRun.ok ? "" : "（本轮自动发现失败，使用固定来源继续）"}`,
+  );
   const runs = [
     ...fetchedRuns,
     {
@@ -718,6 +889,7 @@ export async function collectCandidates({ fetchImpl = fetch, logger = console } 
       drafts: seedDrafts,
       error: null,
     },
+    autoRun,
   ];
 
   const drafts = runs.flatMap((run) => run.drafts);

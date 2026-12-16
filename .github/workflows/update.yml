@@ -32,6 +32,7 @@ jobs:
       - name: Scrape sources and probe mirrors
         env:
           PROBE_CONCURRENCY: "10"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run update
 
       - name: Commit updated data and README
