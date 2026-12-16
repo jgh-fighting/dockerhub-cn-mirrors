@@ -1,0 +1,47 @@
+name: Update mirror list
+
+on:
+  schedule:
+    # 02:00 UTC Monday-Friday = 10:00 Asia/Shanghai Monday-Friday
+    - cron: "0 2 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-mirror-list
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Scrape sources and probe mirrors
+        env:
+          PROBE_CONCURRENCY: "10"
+        run: npm run update
+
+      - name: Commit updated data and README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md data/mirrors.json
+          if git diff --cached --quiet; then
+            echo "No mirror status changes."
+          else
+            git commit -m "chore: refresh mirror status"
+            git push
+          fi
