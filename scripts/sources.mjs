@@ -599,7 +599,7 @@ export async function collectCandidates({ fetchImpl = fetch, logger = console } 
             name: source.name,
             url,
             ok: true,
-            count: drafts.length,
+            count: new Set(drafts.map((draft) => normalizeMirrorUrl(draft.url)).filter(Boolean)).size,
             drafts,
             error: null,
           };

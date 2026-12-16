@@ -17,7 +17,12 @@ import {
   parseThanksMirrorReadme,
   parseToolshuHtml,
 } from "./sources.mjs";
-import { classifyMirror, mapLimit } from "./update.mjs";
+import {
+  classifyTrackedMirror,
+  combineWithPrevious,
+  isDomesticCandidate,
+  mapLimit,
+} from "./update.mjs";
 
 test("normalizes mirror URLs and rejects unsafe or unrelated addresses", () => {
   assert.equal(
@@ -287,34 +292,60 @@ test("probe rejects an HTML landing page and a 404 manifest", async () => {
   assert.match(notFoundResult.reason, /不代理 Docker Hub/);
 });
 
-test("classification keeps constrained or directory-online sources out of the dead list", () => {
-  const failedProbe = { kind: "failed", reason: "连接被重置（ECONNRESET）" };
-  assert.deepEqual(classifyMirror({ access: "public", signals: [], notes: [] }, failedProbe), {
-    status: "invalid",
-    reason: "连接被重置（ECONNRESET）",
-  });
+test("domestic filter excludes nodes explicitly located outside mainland China", () => {
   assert.equal(
-    classifyMirror({ access: "login", signals: [], notes: [] }, failedProbe).status,
-    "limited",
+    isDomesticCandidate({
+      host: "hub4.nat.tf",
+      signals: [{ name: "棉花云 4", tags: ["美国东海岸备用节点"] }],
+    }),
+    false,
   );
+  assert.equal(isDomesticCandidate({ host: "d.66.edu.pl", signals: [] }), false);
   assert.equal(
-    classifyMirror(
-      { access: "public", signals: [{ state: "online" }], notes: [] },
-      failedProbe,
-    ).status,
-    "limited",
-  );
-  assert.equal(
-    classifyMirror({ access: "public", signals: [], notes: [] }, { kind: "available" }).status,
-    "available",
+    isDomesticCandidate({ host: "docker.1ms.run", signals: [{ name: "毫秒镜像", tags: ["CloudFlare"] }] }),
+    true,
   );
 });
 
-test("README renders active sources, limited reasons, and struck-through dead entries", () => {
+test("only established mirrors are struck when a later probe fails", () => {
+  const failedProbe = { kind: "failed", reason: "连接被重置（ECONNRESET）" };
+  assert.deepEqual(classifyTrackedMirror({ signals: [] }, failedProbe, false), {
+    status: "invalid",
+    verification: null,
+    reason: "连接被重置（ECONNRESET）",
+  });
+  const statusPage = classifyTrackedMirror(
+    { signals: [{ state: "online" }] },
+    failedProbe,
+    true,
+  );
+  assert.equal(statusPage.status, "available");
+  assert.equal(statusPage.verification, "status-page");
+  assert.equal(classifyTrackedMirror({ signals: [] }, failedProbe, true).status, "invalid");
+  const probesOk = classifyTrackedMirror({ signals: [] }, { kind: "available" }, false);
+  assert.equal(probesOk.status, "available");
+  assert.equal(probesOk.verification, "probe");
+});
+
+test("previous status-page signals do not become permanently stale", () => {
+  const combined = combineWithPrevious([], [
+    {
+      host: "old.example.com",
+      url: "https://old.example.com",
+      name: "旧镜像",
+      sources: ["dongyubin"],
+      directorySignals: [{ source: "anye-status", state: "online" }],
+    },
+  ]);
+  assert.deepEqual(combined[0].signals, []);
+  assert.equal(combined[0].host, "old.example.com");
+});
+
+test("README contains only one table, with struck-through rows only for later failures", () => {
   const data = {
     updatedAt: "2026-12-16T02:00:00.000Z",
     probeImage: "library/alpine:latest",
-    summary: { total: 3, available: 1, limited: 1, invalid: 1 },
+    summary: { total: 3, available: 2, invalid: 1 },
     sourceRuns: [
       {
         id: "dongyubin",
@@ -332,6 +363,7 @@ test("README renders active sources, limited reasons, and struck-through dead en
         name: "可用示例",
         access: "public",
         status: "available",
+        verification: "probe",
         reason: null,
         latencyMs: 123,
         sources: ["dongyubin"],
@@ -339,14 +371,16 @@ test("README renders active sources, limited reasons, and struck-through dead en
         lastChecked: "2026-12-16T02:00:00.000Z",
       },
       {
-        host: "limited.example.com",
-        url: "https://limited.example.com",
-        name: "受限示例",
-        access: "login",
-        status: "limited",
-        reason: "来源标注需登录后使用；匿名探测：HTTP 401",
+        host: "fallback.example.com",
+        url: "https://fallback.example.com",
+        name: "状态页示例",
+        access: "public",
+        status: "available",
+        verification: "status-page",
+        reason: "本次自动实测失败（请求超时）；国内状态页仍显示在线，暂保留",
+        latencyMs: null,
         sources: ["anye-status"],
-        lastAvailable: null,
+        lastAvailable: "2026-12-15T02:00:00.000Z",
         lastChecked: "2026-12-16T02:00:00.000Z",
       },
       {
@@ -355,6 +389,7 @@ test("README renders active sources, limited reasons, and struck-through dead en
         name: "失效示例",
         access: "public",
         status: "invalid",
+        verification: null,
         reason: "域名无法解析（ENOTFOUND）",
         sources: ["mirror-monitor-candidates"],
         lastAvailable: null,
@@ -363,11 +398,16 @@ test("README renders active sources, limited reasons, and struck-through dead en
     ],
   };
   const markdown = renderReadme(data);
-  assert.match(markdown, /匿名实测可用/);
+  assert.equal((markdown.match(/^\| --- /gm) || []).length, 1);
+  assert.match(markdown, /共 \*\*3\*\* 个国内镜像源：\*\*2\*\* 个可用，\*\*1\*\* 个已失效/);
+  assert.match(markdown, /\| \[https:\/\/live\.example\.com\]\(https:\/\/live\.example\.com\) \| 可用示例 \| 可用 \| 匿名 manifest 实测通过 \|/);
   assert.match(markdown, /"https:\/\/live\.example\.com"/);
-  assert.match(markdown, /\[https:\/\/limited\.example\.com\]\(https:\/\/limited\.example\.com\)/);
+  assert.match(markdown, /\| \[https:\/\/fallback\.example\.com\]\(https:\/\/fallback\.example\.com\) \| 状态页示例 \| 可用（状态页） \|/);
+  assert.doesNotMatch(markdown, /~~https:\/\/fallback\.example\.com~~/);
   assert.match(markdown, /~~https:\/\/dead\.example\.com~~/);
   assert.match(markdown, /域名无法解析（ENOTFOUND）/);
+  assert.doesNotMatch(markdown, /## 受限源/);
+  assert.doesNotMatch(markdown, /## 已失效镜像源/);
 });
 
 test("mapLimit preserves result order while limiting concurrency", async () => {

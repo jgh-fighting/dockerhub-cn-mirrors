@@ -14,7 +14,9 @@ const README_FILE = path.join(ROOT_DIR, "README.md");
 const CONCURRENCY = Math.max(1, Number(process.env.PROBE_CONCURRENCY || 10));
 const MAX_MIRRORS = Math.max(20, Number(process.env.MAX_MIRRORS || 250));
 
-const STATUS_ORDER = { available: 0, limited: 1, invalid: 2 };
+const STATUS_ORDER = { available: 0, invalid: 1 };
+const OVERSEAS_REGION_HINT = /美国|香港|日本|东京|新加坡|韩国|欧洲|英国|德国|法国|加拿大|澳大利亚|海外|境外/;
+const FOREIGN_HOST_PATTERN = /(^|\.)nat\.tf$|\.pl$/i;
 
 function mergeAccess(current, incoming) {
   if (!incoming) return current || "public";
@@ -25,8 +27,17 @@ function mergeAccess(current, incoming) {
   return priority[incoming] > priority[current] ? incoming : current;
 }
 
-function signalKey(signal) {
-  return JSON.stringify(signal);
+function hasOnlineSignal(candidate) {
+  return (candidate.signals ?? []).some((signal) => signal.state === "online");
+}
+
+export function isDomesticCandidate(candidate) {
+  const host = String(candidate.host ?? "").toLowerCase();
+  if (!host || FOREIGN_HOST_PATTERN.test(host)) return false;
+  const signalText = (candidate.signals ?? [])
+    .map((signal) => `${signal.name ?? ""} ${(signal.tags ?? []).join(" ")}`)
+    .join(" ");
+  return !OVERSEAS_REGION_HINT.test(signalText);
 }
 
 export function combineWithPrevious(currentCandidates, previousMirrors = []) {
@@ -43,7 +54,7 @@ export function combineWithPrevious(currentCandidates, previousMirrors = []) {
         access: previous.access || "public",
         sources: [...new Set(previous.sources ?? [])],
         notes: [...new Set(previous.notes ?? [])],
-        signals: previous.directorySignals ?? [],
+        signals: [],
       });
       continue;
     }
@@ -51,59 +62,33 @@ export function combineWithPrevious(currentCandidates, previousMirrors = []) {
     existing.access = mergeAccess(previous.access, existing.access);
     existing.sources = [...new Set([...(previous.sources ?? []), ...(existing.sources ?? [])])].sort();
     existing.notes = [...new Set([...(previous.notes ?? []), ...(existing.notes ?? [])])].sort();
-    const signals = [...(previous.directorySignals ?? []), ...(existing.signals ?? [])];
-    const seen = new Set();
-    existing.signals = signals.filter((signal) => {
-      const key = signalKey(signal);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
   }
   return [...map.values()].sort((a, b) => a.host.localeCompare(b.host));
 }
 
-function hasOnlineSignal(candidate) {
-  return (candidate.signals ?? []).some((signal) => signal.state === "online");
-}
-
-function hasConstraintNote(candidate) {
-  return (candidate.notes ?? []).some((note) =>
-    /内网|登录|登陆|令牌|白名单|付费|专业版|会员|中国地区|国内地区|仅限.*地区/.test(note),
-  );
-}
-
-export function classifyMirror(candidate, probe) {
+export function classifyTrackedMirror(candidate, probe, wasTracked) {
   if (probe.kind === "available") {
-    return { status: "available", reason: null };
+    return { status: "available", verification: "probe", reason: null };
   }
-  if (probe.httpStatus === 429) {
+  if (!wasTracked) {
     return {
-      status: "limited",
-      reason: "镜像站返回 HTTP 429，说明服务仍在线但当前受到限流，暂不判定为失效",
+      status: "invalid",
+      verification: null,
+      reason: probe.reason || "自动探测失败",
     };
   }
-  const online = hasOnlineSignal(candidate);
-  const constrained =
-    candidate.access === "login" ||
-    candidate.access === "private" ||
-    online ||
-    hasConstraintNote(candidate);
-  if (!constrained) {
-    return { status: "invalid", reason: probe.reason || "自动探测失败" };
+  if (hasOnlineSignal(candidate)) {
+    return {
+      status: "available",
+      verification: "status-page",
+      reason: `本次自动实测失败（${probe.reason}）；国内状态页仍显示在线，暂保留`,
+    };
   }
-
-  let reason;
-  if (candidate.access === "private") {
-    reason = `来源标注仅特定网络或云内网可用；当前探测点：${probe.reason}`;
-  } else if (candidate.access === "login") {
-    reason = `来源标注需登录后使用；匿名探测：${probe.reason}`;
-  } else if (online) {
-    reason = `第三方状态页仍显示在线；当前探测点失败：${probe.reason}`;
-  } else {
-    reason = `来源标注存在地区、白名单或令牌限制；当前探测点：${probe.reason}`;
-  }
-  return { status: "limited", reason };
+  return {
+    status: "invalid",
+    verification: null,
+    reason: probe.reason || "自动探测失败",
+  };
 }
 
 export async function mapLimit(items, limit, worker) {
@@ -168,10 +153,12 @@ export async function runUpdate({
   const updatedAt = now();
   const previousData = await readPreviousData();
   const previousMirrors = previousData?.mirrors ?? [];
-  const { candidates: discoveredCandidates, sourceRuns } = await collect({ logger });
-  let candidates = combineWithPrevious(discoveredCandidates, previousMirrors);
+  const previousByHost = new Map(previousMirrors.map((mirror) => [mirror.host, mirror]));
+  const { candidates: discoveredAll, sourceRuns } = await collect({ logger });
+  const discoveredDomestic = discoveredAll.filter(isDomesticCandidate);
+  let candidates = combineWithPrevious(discoveredDomestic, previousMirrors);
   if (candidates.length === 0) {
-    throw new Error("没有抓到任何镜像源，且本地没有历史数据，无法更新");
+    throw new Error("没有抓到任何国内候选，且本地没有已入表历史，无法更新");
   }
   if (candidates.length > MAX_MIRRORS) {
     logger.warn(`[update] 候选源 ${candidates.length} 个，超过上限 ${MAX_MIRRORS}，按在线信号和收录来源数截断`);
@@ -186,9 +173,8 @@ export async function runUpdate({
       .slice(0, MAX_MIRRORS)
       .sort((a, b) => a.host.localeCompare(b.host));
   }
-  const previousByHost = new Map(previousMirrors.map((mirror) => [mirror.host, mirror]));
   logger.log(
-    `[update] ${sourceRuns.filter((run) => run.ok).length}/${sourceRuns.length} 个来源抓取成功，共 ${candidates.length} 个去重候选，开始并发探测（并发 ${CONCURRENCY}）`,
+    `[update] ${sourceRuns.filter((run) => run.ok).length}/${sourceRuns.length} 个来源抓取成功；国内候选 ${discoveredDomestic.length} 个，已入表历史 ${previousMirrors.length} 个，共探测 ${candidates.length} 个（并发 ${CONCURRENCY}）`,
   );
 
   let completed = 0;
@@ -200,22 +186,31 @@ export async function runUpdate({
       result = makeCandidateProbeError(error);
     }
     completed += 1;
-    const visual = result.kind === "available" ? "OK" : "FAIL";
+    const tracked = previousByHost.has(candidate.host);
+    const visual = result.kind === "available" ? "OK" : tracked ? "FAIL" : "SKIP";
     logger.log(
       `[probe ${String(completed).padStart(3, " ")}/${candidates.length}] ${visual} ${candidate.host}${result.kind === "available" ? ` (${result.latencyMs}ms)` : ` - ${result.reason}`}`,
     );
     return { candidate, probe: result };
   });
 
-  const mirrors = probed.map(({ candidate, probe }) => {
+  const mirrors = [];
+  for (const { candidate, probe } of probed) {
     const previous = previousByHost.get(candidate.host);
-    const classification = classifyMirror(candidate, probe);
-    return {
+    const wasTracked = Boolean(previous);
+    if (!wasTracked && probe.kind !== "available") {
+      logger.log(`[skip] ${candidate.host} 尚未连通，按初始化规则不写入表格`);
+      continue;
+    }
+    const classification = classifyTrackedMirror(candidate, probe, wasTracked);
+    if (!wasTracked && classification.status !== "available") continue;
+    mirrors.push({
       host: candidate.host,
       url: candidate.url,
       name: candidate.name || candidate.host,
       access: candidate.access || "public",
       status: classification.status,
+      verification: classification.verification,
       reason: classification.reason,
       httpStatus: probe.httpStatus ?? null,
       v2Status: probe.v2Status ?? null,
@@ -226,13 +221,12 @@ export async function runUpdate({
       sources: [...new Set(candidate.sources ?? [])].sort(),
       notes: [...new Set(candidate.notes ?? [])].sort(),
       directorySignals: candidate.signals ?? [],
-      firstSeen: previous?.firstSeen ?? updatedAt,
+      firstListed: previous?.firstListed ?? previous?.firstSeen ?? updatedAt,
       lastChecked: updatedAt,
-      lastAvailable: classification.status === "available" ? updatedAt : previous?.lastAvailable ?? null,
-      consecutiveFailures:
-        classification.status === "available" ? 0 : (previous?.consecutiveFailures ?? 0) + 1,
-    };
-  });
+      lastAvailable: probe.kind === "available" ? updatedAt : previous?.lastAvailable ?? null,
+      consecutiveFailures: probe.kind === "available" ? 0 : (previous?.consecutiveFailures ?? 0) + 1,
+    });
+  }
 
   mirrors.sort(
     (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.host.localeCompare(b.host),
@@ -240,15 +234,16 @@ export async function runUpdate({
   const summary = {
     total: mirrors.length,
     available: mirrors.filter((mirror) => mirror.status === "available").length,
-    limited: mirrors.filter((mirror) => mirror.status === "limited").length,
     invalid: mirrors.filter((mirror) => mirror.status === "invalid").length,
   };
   const data = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     updatedAt,
     timezone: "Asia/Shanghai",
     schedule: "02:00 UTC Mon-Fri (10:00 Asia/Shanghai)",
     probeImage: PROBE_IMAGE,
+    domesticOnly: true,
+    trackingPolicy: "initial-available-only; strike-after-listing",
     summary,
     sourceRuns,
     mirrors: mirrors.slice().sort((a, b) => a.host.localeCompare(b.host)),
@@ -258,7 +253,7 @@ export async function runUpdate({
   const dataChanged = await writeIfChanged(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`);
   const readmeChanged = await writeIfChanged(README_FILE, renderReadme(data));
   logger.log(
-    `[update] 完成：可用 ${summary.available}，受限 ${summary.limited}，失效 ${summary.invalid}，候选 ${summary.total}；data=${dataChanged ? "已更新" : "无变化"}，README=${readmeChanged ? "已更新" : "无变化"}`,
+    `[update] 完成：表格 ${summary.total} 行，可用 ${summary.available}，已失效 ${summary.invalid}；未连通的新候选已忽略；data=${dataChanged ? "已更新" : "无变化"}，README=${readmeChanged ? "已更新" : "无变化"}`,
   );
   return data;
 }
